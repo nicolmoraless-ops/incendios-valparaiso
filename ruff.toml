@@ -1,0 +1,7 @@
+line-length = 120
+target-version = "py312"
+[lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["B008", "B905"]   # B008: Depends() de FastAPI; B905: zip(strict=) no existe en el Python del contenedor SageMaker
+[lint.isort]
+known-first-party = ["app", "train", "explicar", "conftest"]

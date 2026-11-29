@@ -1,0 +1,9 @@
+# Herramientas de calidad y pruebas (CI y local)
+-r src/api/requirements.txt
+scikit-learn==1.5.2
+numpy==2.1.1
+joblib==1.4.2
+boto3==1.35.36
+pytest==8.3.3
+ruff==0.6.9
+locust==2.31.8

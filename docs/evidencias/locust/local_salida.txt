@@ -1,0 +1,26 @@
+[2026-11-29 17:39:12,668] xixogrox/INFO/locust.main: Starting Locust 2.31.8
+[2026-11-29 17:39:12,670] xixogrox/INFO/locust.main: Run time limit set to 120 seconds
+[2026-11-29 17:39:13,250] xixogrox/INFO/httpx: HTTP Request: POST http://localhost:8080/api/v1/auth/login "HTTP/1.1 200 OK"
+[2026-11-29 17:39:13,251] xixogrox/INFO/locust.runners: Ramping to 40 users at a rate of 5.00 per second
+[2026-11-29 17:39:20,321] xixogrox/INFO/locust.runners: All users spawned: {"Analista": 40} (40 total users)
+[2026-11-29 17:41:10,960] xixogrox/INFO/locust.main: --run-time limit reached, shutting down
+[2026-11-29 17:41:11,085] xixogrox/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/v1/consultas                                                            481     0(0.00%) |      4       3      29      4 |    4.06        0.00
+GET      GET /api/v1/resumen                                                              481     0(0.00%) |      5       3      58      5 |    4.06        0.00
+POST     POST /api/v1/riesgo (clima real)                                                 210     0(0.00%) |     69      13     535     58 |    1.77        0.00
+POST     POST /api/v1/riesgo (manual)                                                    1561     0(0.00%) |     59      12     191     58 |   13.18        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      2733     0(0.00%) |     41       3     535     56 |   23.08        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /api/v1/consultas                                                                   4      5      5      5      6      6      8     14     30     30     30    481
+GET      GET /api/v1/resumen                                                                     5      5      6      6      6      7      8      9     59     59     59    481
+POST     POST /api/v1/riesgo (clima real)                                                       58     59     62     67     76     98    200    510    540    540    540    210
+POST     POST /api/v1/riesgo (manual)                                                           58     60     61     65     71     76     90    100    170    190    190   1561
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                             56     57     59     60     68     73     85    100    510    540    540   2733
+

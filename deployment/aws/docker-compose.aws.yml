@@ -1,0 +1,48 @@
+# Capa adicional para AWS EC2:
+#   docker compose -f docker-compose.yml -f deployment/aws/docker-compose.aws.yml up -d --build
+# - Caddy termina TLS (certificado Let's Encrypt automático para ${DOMINIO}) y redirige HTTP→HTTPS.
+# - Todos los contenedores envían sus logs a Amazon CloudWatch Logs (driver awslogs, rol LabInstanceProfile).
+# - El servicio IA usa el endpoint de SageMaker si MODELO_BACKEND=sagemaker en .env.
+
+x-logs: &logs
+  logging:
+    driver: awslogs
+    options:
+      awslogs-region: ${AWS_REGION:-us-east-1}
+      awslogs-group: /incendios-valparaiso/app
+      awslogs-create-group: "true"
+      tag: "{{.Name}}"
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./deployment/aws/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [lb, grafana]
+    networks: [backend]
+    restart: unless-stopped
+    <<: *logs
+
+  lb:
+    ports: !reset []      # solo accesible a través de Caddy (HTTPS)
+    <<: *logs
+  grafana:
+    ports: !reset []
+    environment:
+      GF_SERVER_ROOT_URL: https://grafana.${DOMINIO}
+    <<: *logs
+  api-1: *logs
+  api-2: *logs
+  ia: *logs
+  worker: *logs
+  rabbitmq: *logs
+  db: *logs
+  redis: *logs
+  prometheus: *logs
+
+volumes:
+  caddydata: {}

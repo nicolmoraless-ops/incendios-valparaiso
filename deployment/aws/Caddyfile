@@ -1,0 +1,13 @@
+# TLS automático (Let's Encrypt) para el dominio sslip.io de la IP elástica de EC2.
+{$DOMINIO} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy lb:80 {
+		header_up X-Forwarded-Proto https
+	}
+}
+
+grafana.{$DOMINIO} {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy grafana:3000
+}

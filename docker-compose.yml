@@ -1,20 +1,25 @@
-# Entorno completo en una VM o equipo local:  docker compose up -d --build
-# Frontend + API: http://localhost:8080 · Grafana: http://localhost:3000 · Prometheus: http://localhost:9090
+# Entorno completo (local o EC2):  docker compose up -d --build
+# App + API: http://localhost:8080 · Swagger: http://localhost:8080/api/docs
+# Grafana: http://localhost:3000 · Prometheus: http://localhost:9090 · RabbitMQ: http://localhost:15672
+# En AWS se agrega deployment/aws/docker-compose.aws.yml (HTTPS con Caddy, logs a CloudWatch, SageMaker).
+
+x-api-env: &api-env
+  DATABASE_URL: postgresql://incendios:${POSTGRES_PASSWORD}@db:5432/incendios
+  REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+  RABBITMQ_URL: amqp://incendios:${RABBITMQ_PASSWORD}@rabbitmq:5672/%2F
+  IA_URL: http://ia:8001
+  JWT_SECRET: ${JWT_SECRET}
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+  ANALISTA_PASSWORD: ${ANALISTA_PASSWORD}
+  CLIMA_CACHE_TTL: "600"
 
 x-api: &api
-  build: ./services/api
-  environment:
-    DATABASE_URL: postgresql://incendios:${POSTGRES_PASSWORD}@db:5432/incendios
-    REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
-    IA_URL: http://ia:8001
-    JWT_SECRET: ${JWT_SECRET}
-    INTERNAL_API_KEY: ${INTERNAL_API_KEY}
-    ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-    ANALISTA_PASSWORD: ${ANALISTA_PASSWORD}
-    CLIMA_CACHE_TTL: "600"
+  build: ./src/api
   depends_on:
     db: { condition: service_healthy }
     redis: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
     ia: { condition: service_healthy }
   networks: [backend]
   restart: unless-stopped
@@ -27,45 +32,37 @@ services:
     image: nginx:1.27-alpine
     ports: ["8080:80"]
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/proxy-api.conf:/etc/nginx/proxy-api.conf:ro
-      - ./nginx/security-headers.conf:/etc/nginx/security-headers.conf:ro
-      - ./services/frontend:/usr/share/nginx/html:ro
+      - ./deployment/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./deployment/nginx/proxy-api.conf:/etc/nginx/proxy-api.conf:ro
+      - ./deployment/nginx/security-headers.conf:/etc/nginx/security-headers.conf:ro
+      - ./deployment/nginx/security-headers-docs.conf:/etc/nginx/security-headers-docs.conf:ro
+      - ./src/frontend:/usr/share/nginx/html:ro
     depends_on: [api-1, api-2]
     networks: [backend]
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost/nginx-health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
       interval: 15s
 
   api-1:
     <<: *api
     environment:
-      DATABASE_URL: postgresql://incendios:${POSTGRES_PASSWORD}@db:5432/incendios
-      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
-      IA_URL: http://ia:8001
-      JWT_SECRET: ${JWT_SECRET}
-      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      ANALISTA_PASSWORD: ${ANALISTA_PASSWORD}
+      <<: *api-env
       INSTANCIA: api-1
 
   api-2:
     <<: *api
     environment:
-      DATABASE_URL: postgresql://incendios:${POSTGRES_PASSWORD}@db:5432/incendios
-      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
-      IA_URL: http://ia:8001
-      JWT_SECRET: ${JWT_SECRET}
-      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      ANALISTA_PASSWORD: ${ANALISTA_PASSWORD}
+      <<: *api-env
       INSTANCIA: api-2
 
   ia:
-    build: ./services/ia
+    build: ./src/ia
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      MODELO_BACKEND: ${MODELO_BACKEND:-local}
+      SAGEMAKER_ENDPOINT: ${SAGEMAKER_ENDPOINT:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
     networks: [backend]
     restart: unless-stopped
     deploy:
@@ -73,13 +70,28 @@ services:
         limits: { cpus: "1.0", memory: 512M }
 
   worker:
-    build: ./services/worker
+    build: ./src/worker
     environment:
       DATABASE_URL: postgresql://incendios:${POSTGRES_PASSWORD}@db:5432/incendios
-      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      RABBITMQ_URL: amqp://incendios:${RABBITMQ_PASSWORD}@rabbitmq:5672/%2F
     depends_on:
       db: { condition: service_healthy }
-      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    networks: [backend]
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: incendios
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports: ["127.0.0.1:15672:15672"]   # consola de administración solo local (en AWS vía túnel SSH)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    volumes: [rabbitdata:/var/lib/rabbitmq]
     networks: [backend]
     restart: unless-stopped
 
@@ -91,7 +103,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./deployment/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U incendios -d incendios"]
       interval: 5s
@@ -115,9 +127,9 @@ services:
   prometheus:
     image: prom/prometheus:v2.54.1
     volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./monitoring/alertas.yml:/etc/prometheus/alertas.yml:ro
-    ports: ["9090:9090"]
+      - ./deployment/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deployment/monitoring/alertas.yml:/etc/prometheus/alertas.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
     networks: [backend]
     restart: unless-stopped
 
@@ -128,8 +140,8 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
-      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./deployment/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deployment/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports: ["3000:3000"]
     depends_on: [prometheus]
     networks: [backend]
@@ -141,3 +153,4 @@ networks:
 volumes:
   pgdata: {}
   redisdata: {}
+  rabbitdata: {}

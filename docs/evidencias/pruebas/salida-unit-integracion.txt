@@ -1,0 +1,32 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.3, pluggy-1.7.0 -- C:\Users\xixog\Desktop\EP2_Incendios_Valparaiso\incendios-valparaiso\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\xixog\Desktop\EP2_Incendios_Valparaiso\incendios-valparaiso
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 15 items
+
+tests/unitarias/test_auth.py::test_token_jwt_contiene_usuario_rol_y_expiracion PASSED [  6%]
+tests/unitarias/test_auth.py::test_token_expirado_o_alterado_es_rechazado PASSED [ 13%]
+tests/unitarias/test_auth.py::test_rbac_rechaza_rol_sin_permiso PASSED   [ 20%]
+tests/unitarias/test_auth.py::test_contrasenas_se_guardan_con_bcrypt PASSED [ 26%]
+tests/unitarias/test_modelo.py::test_dataset_sintetico_reproducible PASSED [ 33%]
+tests/unitarias/test_modelo.py::test_regla_30_30_30_etiqueta_extremo PASSED [ 40%]
+tests/unitarias/test_modelo.py::test_metricas_superan_umbral_minimo PASSED [ 46%]
+tests/unitarias/test_modelo.py::test_artefacto_contiene_referencia_y_version PASSED [ 53%]
+tests/unitarias/test_modelo.py::test_prediccion_extrema_y_explicacion PASSED [ 60%]
+tests/unitarias/test_modelo.py::test_prediccion_condiciones_humedas_es_baja PASSED [ 66%]
+tests/integracion/test_servicio_ia.py::test_predict_con_clave_interna_responde_nivel_y_explicacion PASSED [ 73%]
+tests/integracion/test_servicio_ia.py::test_predict_sin_clave_interna_es_rechazado PASSED [ 80%]
+tests/integracion/test_servicio_ia.py::test_predict_valida_rangos_fisicos PASSED [ 86%]
+tests/integracion/test_servicio_ia.py::test_contrato_openapi_y_metricas_prometheus PASSED [ 93%]
+tests/integracion/test_servicio_ia.py::test_info_modelo_expone_metricas PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:40
+  C:\Users\xixog\Desktop\EP2_Incendios_Valparaiso\incendios-valparaiso\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\xixog\Desktop\EP2_Incendios_Valparaiso\incendios-valparaiso\docs\evidencias\pruebas\junit-unit-integracion.xml -
+======================== 15 passed, 1 warning in 5.85s ========================

@@ -1,0 +1,109 @@
+{
+  "version": "rf-1.1.0",
+  "dataset": {
+    "origen": "sintetico-generado",
+    "sintetico": true,
+    "filas": 20000,
+    "entrenamiento": 16000,
+    "prueba": 4000,
+    "distribucion": {
+      "BAJO": 6547,
+      "MEDIO": 10108,
+      "ALTO": 2998,
+      "EXTREMO": 347
+    }
+  },
+  "algoritmo": "RandomForestClassifier (scikit-learn)",
+  "hiperparametros": {
+    "n_estimators": 150,
+    "max_depth": 12,
+    "min_samples_leaf": 3,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "accuracy": 0.87,
+  "f1_macro": 0.8237,
+  "precision_macro": 0.8392,
+  "recall_macro": 0.8129,
+  "validacion_cruzada_f1_macro": {
+    "k": 5,
+    "media": 0.8306,
+    "desviacion": 0.0108
+  },
+  "por_clase": {
+    "BAJO": {
+      "precision": 0.9033,
+      "recall": 0.8915,
+      "f1": 0.8973,
+      "soporte": 1309
+    },
+    "MEDIO": {
+      "precision": 0.8844,
+      "recall": 0.8744,
+      "f1": 0.8794,
+      "soporte": 2022
+    },
+    "ALTO": {
+      "precision": 0.7657,
+      "recall": 0.8333,
+      "f1": 0.7981,
+      "soporte": 600
+    },
+    "EXTREMO": {
+      "precision": 0.8036,
+      "recall": 0.6522,
+      "f1": 0.72,
+      "soporte": 69
+    }
+  },
+  "matriz_confusion": {
+    "etiquetas": [
+      "BAJO",
+      "MEDIO",
+      "ALTO",
+      "EXTREMO"
+    ],
+    "valores": [
+      [
+        1167,
+        142,
+        0,
+        0
+      ],
+      [
+        125,
+        1768,
+        129,
+        0
+      ],
+      [
+        0,
+        89,
+        500,
+        11
+      ],
+      [
+        0,
+        0,
+        24,
+        45
+      ]
+    ]
+  },
+  "importancia_variables": {
+    "temperatura": 0.3377,
+    "humedad": 0.3434,
+    "viento": 0.1548,
+    "dias_sin_lluvia": 0.0905,
+    "ndvi": 0.0322,
+    "pendiente": 0.0414
+  },
+  "referencia": {
+    "temperatura": 23.97,
+    "humedad": 55.01,
+    "viento": 15.13,
+    "dias_sin_lluvia": 60.0,
+    "ndvi": 0.45,
+    "pendiente": 17.46
+  }
+}
