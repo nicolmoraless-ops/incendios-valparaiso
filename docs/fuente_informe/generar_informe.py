@@ -398,7 +398,7 @@ def bloques(c: Constructor):
         ["Autenticación", "JWT HS256 de 30 min; contraseñas bcrypt (costo 12)", "CP-07, CP-08, CP-10, CP-16, CP-17"],
         ["Autorización", "RBAC analista/admin; IA solo con X-Internal-Key (hmac.compare_digest)", "CP-09, CP-12, CP-18"],
         ["Cifrado en tránsito", "HTTPS con Let's Encrypt (Caddy), HSTS, redirección HTTP→HTTPS; SageMaker vía HTTPS + SigV4",
-         "CP-26 en AWS" if AWS_EJECUTADO else "Configurado (Caddyfile, HSTS); no verificado: en local el sistema corre sobre HTTP"],
+         "CP-26 en AWS" if AWS_EJECUTADO else "CP-26 aprobado sobre HTTPS público (Cloudflare Tunnel hacia el equipo local): HSTS y redirección 301 HTTP→HTTPS; Caddy + Let's Encrypt queda configurado para EC2"],
         ["Cifrado en reposo", "EBS cifrado; S3 con cifrado por defecto", "Configuración de infra.py" + ("" if AWS_EJECUTADO else " (no ejecutado)")],
         ["Secretos", ".env fuera del repositorio; rol IAM de instancia (sin claves en el servidor); secretos efímeros en CI", "Revisión del repositorio"],
         ["Rate limiting", "Nginx: 30 r/s por IP en la API y 10 r/min en el login (HTTP 429)", "CP-27"],
@@ -442,7 +442,8 @@ def bloques(c: Constructor):
         ["Interpretabilidad y recomendación", "Sí", "Sí (CP-05, CP-11, CP-19)", ""],
         ["2 réplicas + balanceo + failover", "Sí", "Sí (CP-24)", ""],
         ["Seguridad JWT/RBAC/bcrypt/rate limit/CSP", "Sí", "Sí (CP-07…CP-10, CP-16…CP-18, CP-26, CP-27)", ""],
-        ["HTTPS + CloudWatch en EC2", "Sí", aws("validado.ec2", "No (sin cuenta AWS)"), ""],
+        ["HTTPS público (demo)", "Sí (Cloudflare Tunnel)", "Sí (CP-26, carga 0 % error)", ""],
+        ["HTTPS (Caddy) + CloudWatch en EC2", "Sí (scripts)", aws("validado.ec2", "No (sin cuenta AWS)"), ""],
         ["SageMaker Training Job + endpoint + fallback", "Sí", aws("validado.sagemaker", "No (sin cuenta AWS); fallback local probado"), ""],
         ["CI/CD GitHub Actions", "Sí", "Sí (calidad y build-e2e en verde)", "Deploy automático requiere secretos"],
         ["EKS multi-AZ, RDS, ElastiCache, Amazon MQ, WAF", "Manifiestos K8s", "No", "Sí"],
@@ -467,11 +468,13 @@ def bloques(c: Constructor):
         ["Unitarias + integración", "Local (Python 3.12)", "15/15 aprobadas", "pruebas/junit-unit-integracion.xml"],
         ["Funcionales (12)", "Local, Docker Compose", "12/12 aprobadas", "pruebas/junit-funcionales-local.xml"],
         ["Pipeline completo", "GitHub Actions (ubuntu-latest)", "Aprobado (27/27)", "Pestaña Actions, artefactos reporte-*"],
-        ["Funcionales sobre HTTPS", "AWS EC2", aws("pruebas_aws", "No ejecutado (sin cuenta AWS)"), "pruebas/junit-funcionales-aws.xml"],
+        ["Funcionales sobre HTTPS público", "Equipo local expuesto con Cloudflare Tunnel", "12/12 aprobadas", "pruebas/junit-funcionales-tunel-https.xml"],
+        ["Funcionales sobre HTTPS", "AWS EC2", aws("pruebas_aws", "No ejecutado (sin cuenta AWS)"), "—"],
     ]
     B["10.2"] = [c.tabla(["Suite", "Entorno", "Resultado", "Evidencia (docs/evidencias/)"], filas_pr, [3.6, 4.4, 3.6, 5.6])]
     fil_rend = []
-    for nombre, filas in (("Local (Docker Desktop, Windows)", loc), ("AWS EC2 t3.medium (HTTPS)", loc_aws)):
+    for nombre, filas in (("Local (Docker Desktop, Windows)", loc), ("Local vía HTTPS público (Cloudflare Tunnel, 30 usuarios)", locust("tunel")),
+                          ("AWS EC2 t3.medium (HTTPS)", loc_aws)):
         a = next((f for f in filas if f["Name"] == "Aggregated"), None) if filas else None
         if a:
             n, fa = int(a["Request Count"]), int(a["Failure Count"])
@@ -485,7 +488,8 @@ def bloques(c: Constructor):
             "(el login tiene rate limiting). Por endpoint (local): POST /riesgo manual p50 58 ms y p95 76 ms; "
             "con clima real p95 98 ms y p99 510 ms (miss de caché hacia Open-Meteo); lecturas p95 ≤ 7 ms. "
             f"CPU/RAM: {aws('recursos', 'bajo ~18 RPS (docker stats): ia 7 % CPU y 157 MiB, cada API 4–5 % y ~60 MiB, RabbitMQ 171 MiB, PostgreSQL 86 MiB; total ≈ 0,74 GiB de RAM')}. "
-            "Meta p95 < 800 ms: cumplida en la medición local."),
+            "A través de Internet (HTTPS por Cloudflare Tunnel) el p95 sube a 130 ms por el trayecto de red, también sin errores. "
+            "Meta p95 < 800 ms: cumplida en ambas mediciones."),
     ]
     mc = M["matriz_confusion"]["valores"]
     B["10.4"] = [

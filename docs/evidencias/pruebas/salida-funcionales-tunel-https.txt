@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.3, pluggy-1.7.0 -- C:\Users\xixog\Desktop\EP2_Incendios_Valparaiso\incendios-valparaiso\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\xixog\Desktop\EP2_Incendios_Valparaiso\incendios-valparaiso
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 12 items
+
+tests/funcionales/test_flujo_e2e.py::test_login_valido_e_invalido PASSED [  8%]
+tests/funcionales/test_flujo_e2e.py::test_endpoint_protegido_sin_token PASSED [ 16%]
+tests/funcionales/test_flujo_e2e.py::test_rbac_alertas_solo_admin PASSED [ 25%]
+tests/funcionales/test_flujo_e2e.py::test_flujo_completo_prediccion_y_persistencia PASSED [ 33%]
+tests/funcionales/test_flujo_e2e.py::test_comuna_inexistente_404 PASSED  [ 41%]
+tests/funcionales/test_flujo_e2e.py::test_validacion_de_entrada_422 PASSED [ 50%]
+tests/funcionales/test_flujo_e2e.py::test_evento_rabbitmq_genera_alerta PASSED [ 58%]
+tests/funcionales/test_flujo_e2e.py::test_clima_real_open_meteo PASSED   [ 66%]
+tests/funcionales/test_flujo_e2e.py::test_balanceo_entre_replicas PASSED [ 75%]
+tests/funcionales/test_flujo_e2e.py::test_swagger_openapi_publicado PASSED [ 83%]
+tests/funcionales/test_flujo_e2e.py::test_cabeceras_de_seguridad PASSED  [ 91%]
+tests/funcionales/test_flujo_e2e.py::test_rate_limiting_login_429 PASSED [100%]
+
+- generated xml file: C:\Users\xixog\Desktop\EP2_Incendios_Valparaiso\incendios-valparaiso\docs\evidencias\pruebas\junit-funcionales-tunel-https.xml -
+============================= 12 passed in 6.51s ==============================
