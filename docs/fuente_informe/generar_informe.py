@@ -27,6 +27,7 @@ REPO = "https://github.com/nicolmoraless-ops/incendios-valparaiso"
 
 
 AWS_EJECUTADO = bool(AWS)
+SERV = 'Por no contar con acceso a AWS (sin AWS Academy activo en el equipo y con la tarjeta rechazada al verificar una cuenta personal), la solución se desplegó en un servidor propio: un notebook del equipo con Ubuntu Linux y 16 GB de RAM, con el mismo Docker Compose que se usaría en EC2 (script deployment/servidor/instalar.sh). Este servidor portátil es el que se usa en la demostración; además, el sistema se publicó por HTTPS con Cloudflare Tunnel para las pruebas desde Internet.'
 NOEJ = "No ejecutado: sin acceso a una cuenta AWS al cierre (script listo en deployment/aws)"
 
 
@@ -211,6 +212,7 @@ def bloques(c: Constructor):
         ["Conectividad", "Dependencia de Internet para clima y mapa", "Degradación controlada: variables manuales"],
         ["Operación", "Equipo de 3 estudiantes, sin guardias 24/7", "Despliegue reproducible (Docker Compose + scripts), CI/CD y alertas"],
         ["Plazo", "Entrega final el 01-12-2026", "Alcance priorizado; producción multi-AZ queda como diseño"],
+        ["Acceso a la nube", "Sin cuenta AWS operativa al cierre", "Despliegue en servidor Linux propio (notebook Ubuntu, 16 GB) con el mismo Docker Compose; scripts AWS listos"],
     ], [2.8, 6.0, 8.4])]
     # ---------------------------------------------------------------- 3
     B["3.1"] = [
@@ -350,6 +352,7 @@ def bloques(c: Constructor):
             ["CloudWatch", "Log group /incendios-valparaiso/app, dashboard y 3 alarmas", aws("estado.cloudwatch", NOEJ)],
             ["IAM", "Rol de instancia y rol de ejecución SageMaker de mínimo privilegio", aws("estado.iam", NOEJ)],
         ], [3.0, 9.4, 4.8]),
+        *([] if AWS_EJECUTADO else [c.p(SERV, negrita_inicial="Despliegue utilizado: ")]),
         c.p("El diseño de producción (EP2) se mantiene como evolución: EKS multi-AZ, ALB + WAF, RDS Multi-AZ, "
             "ElastiCache, Amazon MQ y Secrets Manager (Figura 6)."),
         *c.figura(DIAG / "05-despliegue.png", "Figura 6. Diseño de despliegue de producción multi-AZ (EP2, propuesto).", 15.5),
@@ -527,7 +530,7 @@ def bloques(c: Constructor):
         ["Modelo entrenado con datos sintéticos", "Alta / alto", "Declarado; uso solo como apoyo; plan de reentrenamiento con CONAF/DMC"],
         ["Falla de Open-Meteo", "Media / medio", "Caché de 10 min y variables manuales"],
         ["Falla o costo del endpoint SageMaker", "Media / medio", "Fallback local, alarma de latencia, eliminación del endpoint fuera de uso"],
-        ["Servidor único (EC2)", "Media / alto", "Recreación automatizada (infra.py); diseño multi-AZ documentado"],
+        ["Servidor único (notebook Ubuntu en la demo; EC2 en el diseño)", "Media / alto", "Instalación en un comando (instalar.sh / infra.py), respaldo en video; diseño multi-AZ documentado"],
         ["Credenciales expuestas", "Baja / alto", ".env fuera de git, rol IAM, SSH restringido por IP"],
         ["Abuso de la API", "Media / medio", "Rate limiting, JWT, CSP"],
         ["Vencimiento del certificado o de la sesión AWS", "Baja / medio", "Renovación automática de Caddy; checklist previo a la demo"],
@@ -559,7 +562,7 @@ def bloques(c: Constructor):
                      f"local y en CI; carga local de {agg['Request Count'] if agg else '—'} solicitudes con 0 % de error y "
                      f"p95 de {agg['95%'] if agg else '—'} ms. Modelo: accuracy {M['accuracy']:.2f}, F1 macro "
                      f"{M['f1_macro']:.2f}. Despliegue en AWS (EC2 + SageMaker + CloudWatch): "
-                     f"{aws('resumen', 'scripts implementados y verificados sintácticamente, pero no ejecutados porque el equipo no tuvo acceso a una cuenta AWS (AWS Academy sin acceso y tarjeta rechazada en una cuenta personal); la demostración se realiza con el sistema completo en un equipo local')}.")]
+                     f"{aws('resumen', 'scripts implementados pero no ejecutados porque el equipo no tuvo acceso a una cuenta AWS (AWS Academy sin acceso y tarjeta rechazada en una cuenta personal); como alternativa, el sistema completo se despliega en un servidor Linux propio (notebook Ubuntu de 16 GB) usado en la demostración, y se verificó por HTTPS público con Cloudflare Tunnel')}.")]
     B["13.2"] = [c.p("Para el mandante: un indicador diario y comparable entre comunas, explicado en lenguaje "
                      "operativo, con alertas automáticas y trazabilidad de cada decisión (quién consultó, con qué datos y "
                      "qué versión del modelo). Reduce el tiempo de análisis de varias fuentes a segundos y apoya la "

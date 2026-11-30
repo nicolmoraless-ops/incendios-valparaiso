@@ -18,8 +18,8 @@
     .mon { fill: #6b7280; } .aws { fill: #7a5b00; } .ex { fill: #8C8C8C; }
   </style>
   <rect width="1400" height="860" fill="#fff"/>
-  <text x="24" y="34" class="tit">Despliegue implementado (EP3): AWS EC2 + SageMaker + CloudWatch</text>
-  <text x="24" y="54" class="sub">Prototipo operativo en una instancia (Docker Compose). El diseño de producción multi-AZ (EKS, RDS, ElastiCache, Amazon MQ, ALB, WAF) está en 05-despliegue.</text>
+  <text x="24" y="34" class="tit">Despliegue en AWS preparado (EP3): EC2 + SageMaker + CloudWatch</text>
+  <text x="24" y="54" class="sub">Scripts listos en deployment/aws; no ejecutado por falta de cuenta AWS (la demo usa un servidor Ubuntu propio con el mismo Docker Compose). Producción multi-AZ: 05-despliegue.</text>
 
   <!-- Externos -->
   <circle cx="80" cy="140" r="20" fill="#08427B"/>

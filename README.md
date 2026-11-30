@@ -117,7 +117,12 @@ locust -f tests/carga/locustfile.py --headless -u 40 -r 5 -t 3m --host http://lo
 rollback al commit anterior si falla). El deploy se habilita con la variable `DEPLOY_ENABLED=true` y
 los secretos `EC2_HOST` y `EC2_SSH_KEY` del repositorio.
 
-## Despliegue en AWS
+## Despliegue utilizado: servidor Linux propio
+Sin acceso a una cuenta AWS al cierre, la demostración usa un **notebook del equipo con Ubuntu (16 GB)**:
+`git clone` + `bash deployment/servidor/instalar.sh` (instala Docker, genera `.env` con claves aleatorias y levanta todo).
+Acceso HTTPS público opcional con Cloudflare Tunnel (`cloudflared tunnel --url http://localhost:8080`).
+
+## Despliegue en AWS (preparado, no ejecutado)
 Guía paso a paso para AWS Academy: [`deployment/aws/README.md`](deployment/aws/README.md).
 EC2 (t3.medium) con Docker Compose + Caddy (HTTPS Let's Encrypt) · modelo en **SageMaker** (Training
 Job + endpoint) · logs, métricas y alarmas en **CloudWatch** · manifiestos de **Kubernetes** para EKS en

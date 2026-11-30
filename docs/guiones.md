@@ -1,5 +1,8 @@
 # Guiones · Entrega final 01/12 · Equipo 4
 
+Equipo de la demo: **notebook Ubuntu de 16 GB del equipo** (servidor portátil). Instalación única: `bash deployment/servidor/instalar.sh`.
+En Ubuntu no hay Docker Desktop: basta con `docker compose up -d` dentro de la carpeta.
+
 Preparación común (antes de grabar o presentar):
 1. Abrir Docker Desktop y esperar "Engine running".
 2. En PowerShell, dentro de la carpeta del proyecto: `docker compose up -d` y luego `docker compose ps` (todo *healthy*).
@@ -76,6 +79,6 @@ Plan de contingencia: si falla Internet, usar variables manuales (todo funciona 
 | ¿Por qué SageMaker? | AIaaS administrado: Training Jobs, endpoint con auto-scaling, métricas de modelo; el contrato JSON permite cambiar de modelo sin tocar la API. |
 | ¿Qué pasa si SageMaker cae? | El servicio IA responde con el modelo local (fallback) y lo registra como métrica. |
 | ¿El modelo sirve en la realidad? | Aún no: está entrenado con datos sintéticos; hay que reentrenarlo con históricos de CONAF. |
-| ¿Por qué no se desplegó en AWS? | No hubo acceso a una cuenta (AWS Academy sin acceso y tarjeta rechazada); los scripts están listos y son reproducibles. |
+| ¿Por qué no se desplegó en AWS? | No hubo acceso a una cuenta (AWS Academy sin acceso y tarjeta rechazada). Como alternativa lo desplegamos en un servidor Linux propio (notebook Ubuntu, 16 GB) con el mismo Docker Compose; los scripts de AWS están listos y son reproducibles. |
 | ¿Cómo se interpreta un resultado? | Por contribución: cada variable se reemplaza por su valor típico y se mide cuánto cambia la probabilidad. |
 | ¿Cómo escala? | Réplicas de la API tras el balanceador (HPA en EKS) y auto-scaling del endpoint; medido: 23 RPS sin errores en un solo equipo. |
