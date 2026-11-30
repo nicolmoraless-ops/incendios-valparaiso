@@ -603,8 +603,10 @@ def bloques(c: Constructor):
         "VMware. (2024). RabbitMQ documentation: Reliability guide. https://www.rabbitmq.com/docs/reliability",
         "Zippenfenig, P. (2023). Open-Meteo.com Weather API [Software]. Zenodo. https://doi.org/10.5281/zenodo.7970649",
     ]]]
-    B["14.2"] = [c.p("[Declaración de uso de IA: completar por el equipo según las indicaciones de la docente "
-                     "(herramientas, propósito, validación realizada y cita APA de cada herramienta).]", cursiva=True)]
+    B["14.2"] = [c.p("El equipo utilizó herramientas de inteligencia artificial generativa como apoyo para orientarse y "
+                     "guiarse en el desarrollo de este trabajo, en el cual inicialmente fue difícil definir por dónde "
+                     "comenzar. Además, se utilizaron únicamente para comprobar si lo que se estaba desarrollando era "
+                     "correcto y para redactar de forma más ordenada y clara las instrucciones.")]
     return B
 
 

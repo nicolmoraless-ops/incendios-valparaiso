@@ -13,7 +13,7 @@
 | Endpoint del modelo (SageMaker) | Script [`deployment/aws/sagemaker_modelo.py`](deployment/aws/sagemaker_modelo.py) | No ejecutado (sin cuenta AWS) |
 | Repositorio GitHub | https://github.com/nicolmoraless-ops/incendios-valparaiso | ✅ |
 | Pipeline CI/CD (GitHub Actions) | https://github.com/nicolmoraless-ops/incendios-valparaiso/actions | ✅ |
-| Informe técnico final (PDF) | [`docs/Informe_Tecnico_Final.pdf`](docs/Informe_Tecnico_Final.pdf) | Borrador (falta declaración de IA) |
+| Informe técnico final (PDF) | [`docs/Informe_Tecnico_Final.pdf`](docs/Informe_Tecnico_Final.pdf) | ✅ Final |
 | Casos de prueba y resultados | [`docs/evidencias/casos_de_prueba.md`](docs/evidencias/casos_de_prueba.md) | ✅ |
 | Ficha del modelo y métricas | [`model/README.md`](model/README.md) | ✅ |
 | Dataset de entrenamiento | [`data/dataset_incendios_sintetico.csv`](data/dataset_incendios_sintetico.csv) | ✅ |
