@@ -21,6 +21,7 @@ SALIDA = RAIZ / "docs" / "Informe_Tecnico_Final.docx"
 DIAG = RAIZ / "docs" / "diagramas"
 EVID = RAIZ / "docs" / "evidencias"
 M = json.loads((RAIZ / "model" / "metricas.json").read_text(encoding="utf-8"))
+V = json.loads((RAIZ / "model" / "validacion.json").read_text(encoding="utf-8"))
 AWS = json.loads((EVID / "aws_resultados.json").read_text(encoding="utf-8")) if (EVID / "aws_resultados.json").exists() else {}
 SM = json.loads((EVID / "sagemaker.json").read_text(encoding="utf-8")) if (EVID / "sagemaker.json").exists() else {}
 REPO = "https://github.com/nicolmoraless-ops/incendios-valparaiso"
@@ -155,12 +156,17 @@ def bloques(c: Constructor):
             "combinando clima en tiempo real (Open-Meteo) con variables territoriales (NDVI y pendiente). Explica "
             "qué variables pesaron en el resultado, recomienda una acción y, ante riesgo ALTO o EXTREMO, genera una "
             "alerta automática para las brigadas. Es un apoyo a la decisión: no reemplaza el juicio experto."),
-        c.p("Retroalimentación incorporada. EP1: se corrigió la jerarquía de actores y roles del diagrama de "
-            "contexto (analista de riesgo y administrador/jefe de brigada con permisos distintos). EP2: ",
-            negrita_inicial=None),
-        c.p("[Completar con la retroalimentación de la docente en EP2 y cómo se abordó.]", cursiva=True),
+        c.p("EP1: se corrigió la jerarquía de actores y roles del diagrama de contexto (analista de riesgo y "
+            "administrador/jefe de brigada con permisos distintos).", negrita_inicial="Retroalimentación incorporada. "),
+        c.p("EP2: la docente indicó (1) fortalecer la validación del modelo y (2) que el avance era insuficiente "
+            "para completar la solución. Respuesta: (1) la validación pasó de un único accuracy a precision, recall y "
+            "F1 por clase, matriz de confusión, validación cruzada de 5 pliegues, comparación contra tres modelos de "
+            "referencia, validación externa sobre un dataset independiente y prueba de robustez (sección 10.4); "
+            "(2) se completó la implementación de punta a punta: API, modelo con interpretabilidad, RabbitMQ, "
+            "dashboard, seguridad, monitoreo, 27 pruebas automatizadas, prueba de carga, CI/CD y despliegue en un "
+            "servidor, con la documentación arc42 de este informe."),
         c.p("EP3: se implementó la mensajería con RabbitMQ (requisito explícito de la evaluación, en reemplazo de "
-            "Redis Streams usado en EP2) y el despliegue del modelo en AWS SageMaker."),
+            "Redis Streams usado en EP2) y se preparó el despliegue del modelo en AWS SageMaker."),
     ]
     B["1.2"] = [
         c.p("Objetivo general: entregar a los equipos de prevención un indicador de riesgo de incendio por comuna, "
@@ -509,6 +515,18 @@ def bloques(c: Constructor):
             "class_weight balanced, semilla 42. Importancia de variables: humedad 0,34 · temperatura 0,34 · viento "
             "0,15 · días sin lluvia 0,09 · pendiente 0,04 · NDVI 0,03. Las métricas miden el aprendizaje de la regla "
             "con que se etiquetó el dataset, no la predicción de incendios reales."),
+        c.p("Validación reforzada (respuesta a la retroalimentación de EP2, src/ia/validacion.py):", negrita_inicial=""),
+        c.tabla(["Modelo (misma partición de prueba)", "Accuracy", "F1 macro", "Recall EXTREMO"],
+                [[k, f"{v['accuracy']:.3f}", f"{v['f1_macro']:.3f}", f"{v['recall_extremo']:.3f}"]
+                 for k, v in V["comparacion_baselines"].items()], [8.6, 2.8, 2.8, 3.0]),
+        c.p(f"Validación externa (dataset independiente de {V['validacion_externa']['filas']} filas, semilla "
+            f"{V['validacion_externa']['semilla']}, no visto en el entrenamiento): accuracy "
+            f"{V['validacion_externa']['accuracy']:.3f}, F1 macro {V['validacion_externa']['f1_macro']:.3f}: el modelo "
+            f"generaliza sin degradarse. Robustez: con ruido de ±5 % en las entradas se mantiene el "
+            f"{V['robustez']['predicciones_sin_cambio'] * 100:.1f} % de las predicciones. Hallazgo: la regresión "
+            "logística logra mayor recall en EXTREMO (0,90) a costa de menor accuracy y F1; como en prevención el "
+            "falso negativo de un día extremo es el error más costoso, se registra como la principal oportunidad de "
+            "optimización (ajuste del umbral de decisión o ensamble)."),
     ]
     B["10.5"] = [
         c.p("Cada respuesta incluye el nivel, la confianza, la probabilidad por nivel, los factores ordenados por "
@@ -519,7 +537,7 @@ def bloques(c: Constructor):
         *c.figura(EVID / "captura_explicacion.jpg", "Figura 8. Resultado interpretable de una consulta (nivel, probabilidades, factores y recomendación).", 15),
     ]
     B["10.6"] = [*c.viñetas([
-        ("Modelo: ", "recall de EXTREMO 0,65 (69 casos de prueba): aumentar ejemplos extremos, ajustar umbral por costo de falso negativo y reentrenar con datos reales."),
+        ("Modelo: ", "recall de EXTREMO 0,65 frente a 0,90 de la regresión logística: ajustar el umbral de EXTREMO por costo de falso negativo o combinar ambos modelos, aumentar ejemplos extremos y reentrenar con datos reales."),
         ("Latencia: ", "el p99 con clima real (~510 ms) se debe a fallos de caché; precargar la caché de las 10 comunas cada 10 min."),
         ("Costo: ", "endpoint serverless o apagado fuera de horario; Savings Plans en EC2."),
         ("Disponibilidad: ", "pasar de una EC2 a EKS multi-AZ con RDS y Amazon MQ administrados (diseño EP2)."),

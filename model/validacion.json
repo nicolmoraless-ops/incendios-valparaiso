@@ -1,0 +1,35 @@
+{
+  "comparacion_baselines": {
+    "Clase mayoritaria (DummyClassifier)": {
+      "accuracy": 0.5055,
+      "f1_macro": 0.1679,
+      "recall_extremo": 0.0
+    },
+    "Regresión logística (estandarizada)": {
+      "accuracy": 0.807,
+      "f1_macro": 0.7652,
+      "recall_extremo": 0.8986
+    },
+    "Regla 30-30-30 pura (sin ML)": {
+      "accuracy": 0.507,
+      "f1_macro": 0.2081,
+      "recall_extremo": 0.087
+    },
+    "Random Forest (modelo elegido)": {
+      "accuracy": 0.87,
+      "f1_macro": 0.8237,
+      "recall_extremo": 0.6522
+    }
+  },
+  "validacion_externa": {
+    "accuracy": 0.8656,
+    "f1_macro": 0.8212,
+    "recall_extremo": 0.6516,
+    "filas": 10000,
+    "semilla": 2026
+  },
+  "robustez": {
+    "perturbacion": "±5 % uniforme en cada variable",
+    "predicciones_sin_cambio": 0.9495
+  }
+}

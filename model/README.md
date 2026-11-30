@@ -39,6 +39,20 @@ Matriz de confusión (filas = real, columnas = predicho; orden BAJO, MEDIO, ALTO
 
 Importancia de variables (Gini): humedad 0,34 · temperatura 0,34 · viento 0,15 · días sin lluvia 0,09 · pendiente 0,04 · NDVI 0,03.
 
+## Validación reforzada (respuesta a la retroalimentación de EP2)
+`python src/ia/validacion.py` → [`validacion.json`](validacion.json)
+
+| Modelo (misma partición de prueba) | Accuracy | F1 macro | Recall EXTREMO |
+|---|---|---|---|
+| Clase mayoritaria | 0,506 | 0,168 | 0,000 |
+| Regla 30-30-30 pura (sin ML) | 0,507 | 0,208 | 0,087 |
+| Regresión logística | 0,807 | 0,765 | 0,899 |
+| **Random Forest (elegido)** | **0,870** | **0,824** | 0,652 |
+
+- **Validación externa** (10 000 filas, semilla 2026, nunca vistas): accuracy 0,866 y F1 macro 0,821; el modelo generaliza.
+- **Robustez**: con ruido de ±5 % en las entradas se mantiene el 95 % de las predicciones.
+- **Hallazgo**: la regresión logística detecta mejor los días EXTREMO. Próximo paso: ajustar el umbral o combinar modelos.
+
 ## Interpretabilidad
 Cada predicción incluye la **contribución de cada variable**: se reemplaza la variable por su valor
 de referencia (mediana del entrenamiento) y se mide cuánto cambia la probabilidad del nivel
