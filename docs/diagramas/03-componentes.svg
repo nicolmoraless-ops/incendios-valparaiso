@@ -64,15 +64,15 @@
 
   <rect x="615" y="320" width="260" height="95" rx="8" class="cp"/>
   <text x="745" y="344" class="n">Cliente IA</text>
-  <text x="745" y="360" class="k">[httpx · timeout 5 s]</text>
+  <text x="745" y="360" class="k">[httpx · timeout 8 s]</text>
   <text x="745" y="380" class="d">Invoca /v1/predict con</text>
   <text x="745" y="397" class="d">X-Internal-Key; cuenta fallos</text>
 
   <rect x="55" y="480" width="260" height="95" rx="8" class="cp"/>
   <text x="185" y="504" class="n">Publicador de eventos</text>
-  <text x="185" y="520" class="k">[redis-py · XADD]</text>
-  <text x="185" y="540" class="d">Emite riesgo.calculado al</text>
-  <text x="185" y="557" class="d">stream (no bloquea respuesta)</text>
+  <text x="185" y="520" class="k">[bus.py · pika · publisher confirms]</text>
+  <text x="185" y="540" class="d">Publica riesgo.calculado.* en</text>
+  <text x="185" y="557" class="d">RabbitMQ (no bloquea respuesta)</text>
 
   <rect x="335" y="480" width="260" height="95" rx="8" class="cp"/>
   <text x="465" y="504" class="n">Repositorio de datos</text>
@@ -82,21 +82,21 @@
 
   <rect x="615" y="480" width="260" height="95" rx="8" class="cp"/>
   <text x="745" y="504" class="n">Controladores de consulta</text>
-  <text x="745" y="520" class="k">[GET /consultas · GET /alertas]</text>
-  <text x="745" y="540" class="d">Historial (autenticado) y</text>
-  <text x="745" y="557" class="d">alertas (solo admin)</text>
+  <text x="745" y="520" class="k">[/consultas · /resumen · /modelo · /alertas]</text>
+  <text x="745" y="540" class="d">Historial, dashboard, métricas</text>
+  <text x="745" y="557" class="d">del modelo; alertas (solo admin)</text>
 
   <!-- Almacenes abajo -->
   <rect x="55" y="650" width="260" height="60" rx="8" class="ct"/>
-  <text x="185" y="676" class="nw">Redis</text>
-  <text x="185" y="695" class="kw">[caché + stream eventos.riesgo]</text>
+  <text x="185" y="676" class="nw">RabbitMQ · Redis</text>
+  <text x="185" y="695" class="kw">[exchange "riesgo" · caché de clima]</text>
   <rect x="335" y="650" width="260" height="60" rx="8" class="ct"/>
   <text x="465" y="676" class="nw">PostgreSQL + PostGIS</text>
   <text x="465" y="695" class="kw">[Contenedor de datos]</text>
 
   <!-- Frontera IA -->
   <rect x="950" y="125" width="420" height="585" rx="10" fill="none" stroke="#438DD5" stroke-width="2" stroke-dasharray="10 6"/>
-  <text x="964" y="146" class="b">Servicio IA [Contenedor: FastAPI · scikit-learn 1.5]</text>
+  <text x="964" y="146" class="b">Servicio IA [Contenedor: FastAPI · adaptador SageMaker]</text>
 
   <rect x="980" y="165" width="360" height="85" rx="8" class="cp"/>
   <text x="1160" y="190" class="n">Verificador de clave interna</text>
@@ -109,18 +109,18 @@
   <text x="1160" y="348" class="d">temperatura, humedad, viento, días sin lluvia, NDVI, pendiente</text>
 
   <rect x="980" y="405" width="360" height="85" rx="8" class="cp" stroke-width="3"/>
-  <text x="1160" y="430" class="n">Motor de inferencia</text>
-  <text x="1160" y="447" class="k">[RandomForestClassifier · predict_proba]</text>
-  <text x="1160" y="468" class="d">Nivel + probabilidades por clase · latencia ms</text>
+  <text x="1160" y="430" class="n">Motor de inferencia + explicación</text>
+  <text x="1160" y="447" class="k">[SageMaker invoke_endpoint · fallback predict_proba local]</text>
+  <text x="1160" y="468" class="d">Nivel, probabilidades, contribución por variable</text>
 
   <rect x="980" y="525" width="360" height="85" rx="8" class="cp"/>
   <text x="1160" y="550" class="n">Registro de modelo</text>
-  <text x="1160" y="567" class="k">[modelo.joblib + metricas.json · rf-1.0.0]</text>
-  <text x="1160" y="588" class="d">Versión, F1-macro, importancia de variables</text>
+  <text x="1160" y="567" class="k">[modelo.joblib + metricas.json · rf-1.1.0]</text>
+  <text x="1160" y="588" class="d">Versión, precision/recall/F1 por clase, referencia</text>
 
   <rect x="980" y="630" width="360" height="60" rx="8" class="cp"/>
   <text x="1160" y="655" class="n">Métricas de inferencia</text>
-  <text x="1160" y="673" class="k">[ia_inferencias_total · ia_inferencia_duracion_segundos]</text>
+  <text x="1160" y="673" class="k">[ia_inferencias_total · duración · ia_fallback_local_total]</text>
 
   <!-- Relaciones -->
   <path class="c" d="M520,110 L680,160"/>
@@ -139,7 +139,7 @@
   <path class="c" d="M390,415 L270,480"/>
   <path class="c" d="M615,527 L595,527"/>
   <path class="c" d="M185,575 L185,650"/>
-  <text x="192" y="618" class="l">XADD</text>
+  <text x="192" y="618" class="l">AMQP</text>
   <path class="c" d="M465,575 L465,650"/>
   <text x="472" y="618" class="l">SQL</text>
   <path class="c" d="M875,355 L980,215"/>

@@ -19,6 +19,10 @@
   <text x="24" y="34" class="tit">[C4 · Nivel 2] Contenedores</text>
 
   <!-- Externos superiores -->
+  <rect x="730" y="50" width="210" height="80" rx="8" class="ex" style="fill:#7a5b00"/>
+  <text x="835" y="80" class="n">AWS SageMaker</text>
+  <text x="835" y="97" class="k">[AIaaS · endpoint HTTPS]</text>
+  <text x="835" y="116" class="d">incendios-riesgo-rf</text>
   <rect x="480" y="50" width="210" height="80" rx="8" class="ex"/>
   <text x="585" y="80" class="n">Open-Meteo API</text>
   <text x="585" y="97" class="k">[Sistema externo · HTTPS]</text>
@@ -26,7 +30,7 @@
 
   <!-- Frontera -->
   <rect x="200" y="155" width="1030" height="720" rx="10" fill="none" stroke="#1168BD" stroke-width="2" stroke-dasharray="10 6"/>
-  <text x="215" y="178" class="b">Sistema de Riesgo de Incendios [Docker Compose en VM · producción: AWS EKS sa-east-1]</text>
+  <text x="215" y="178" class="b">Sistema de Riesgo de Incendios [Docker Compose en AWS EC2 us-east-1 · diseño de producción: EKS]</text>
 
   <!-- Persona -->
   <circle cx="95" cy="365" r="24" fill="#08427B"/>
@@ -51,9 +55,9 @@
   <!-- Fila B -->
   <rect x="230" y="400" width="210" height="115" rx="8" class="ct"/>
   <text x="335" y="428" class="n">Balanceador de carga</text>
-  <text x="335" y="445" class="k">[Nginx 1.27 · prod: AWS ALB]</text>
-  <text x="335" y="466" class="d">least_conn, health checks,</text>
-  <text x="335" y="483" class="d">failover, rate limit, TLS,</text>
+  <text x="335" y="445" class="k">[Caddy TLS + Nginx 1.27 · prod: ALB]</text>
+  <text x="335" y="466" class="d">HTTPS, least_conn, health</text>
+  <text x="335" y="483" class="d">checks, failover, rate limit,</text>
   <text x="335" y="500" class="d">cabeceras de seguridad</text>
 
   <rect x="480" y="400" width="210" height="115" rx="8" class="ct"/>
@@ -66,9 +70,9 @@
   <rect x="730" y="400" width="210" height="115" rx="8" class="ct"/>
   <text x="835" y="428" class="n">Servicio IA ×N</text>
   <text x="835" y="445" class="k">[FastAPI · scikit-learn]</text>
-  <text x="835" y="466" class="d">RandomForest: clasifica</text>
-  <text x="835" y="483" class="d">BAJO/MEDIO/ALTO/EXTREMO</text>
-  <text x="835" y="500" class="d">con probabilidades</text>
+  <text x="835" y="466" class="d">Adaptador al endpoint</text>
+  <text x="835" y="483" class="d">SageMaker + explicación;</text>
+  <text x="835" y="500" class="d">fallback: modelo local</text>
 
   <rect x="980" y="400" width="210" height="115" rx="8" class="ct"/>
   <text x="1085" y="428" class="n">Prometheus</text>
@@ -85,16 +89,23 @@
   <text x="585" y="732" class="d">usuarios, comunas (geom),</text>
   <text x="585" y="749" class="d">consultas, alertas</text>
 
-  <path d="M730,655 a105,16 0 0,1 210,0 v100 a105,16 0 0,1 -210,0 z" class="ct"/>
-  <ellipse cx="835" cy="655" rx="105" ry="16" fill="#5fa1e0"/>
-  <text x="835" y="695" class="n">Redis</text>
-  <text x="835" y="712" class="k">[Redis 7 · prod: ElastiCache]</text>
-  <text x="835" y="732" class="d">Caché de clima (TTL 10 min)</text>
-  <text x="835" y="749" class="d">Stream eventos.riesgo</text>
+  <path d="M230,655 a105,16 0 0,1 210,0 v100 a105,16 0 0,1 -210,0 z" class="ct"/>
+  <ellipse cx="335" cy="655" rx="105" ry="16" fill="#5fa1e0"/>
+  <text x="335" y="695" class="n">Redis</text>
+  <text x="335" y="712" class="k">[Redis 7 · prod: ElastiCache]</text>
+  <text x="335" y="732" class="d">Caché de clima</text>
+  <text x="335" y="749" class="d">(cache-aside, TTL 10 min)</text>
+
+  <rect x="730" y="645" width="210" height="115" rx="8" class="ct" fill="#c2410c" style="fill:#c2410c"/>
+  <text x="835" y="673" class="n">RabbitMQ</text>
+  <text x="835" y="690" class="k">[RabbitMQ 3.13 · prod: Amazon MQ]</text>
+  <text x="835" y="711" class="d">Exchange topic "riesgo"</text>
+  <text x="835" y="728" class="d">cola durable "alertas"</text>
+  <text x="835" y="745" class="d">+ DLQ "alertas.dlq"</text>
 
   <rect x="980" y="645" width="210" height="115" rx="8" class="ct"/>
   <text x="1085" y="673" class="n">Worker de alertas ×N</text>
-  <text x="1085" y="690" class="k">[Python · consumer group]</text>
+  <text x="1085" y="690" class="k">[Python · pika · ack manual]</text>
   <text x="1085" y="711" class="d">Consume eventos; si ALTO o</text>
   <text x="1085" y="728" class="d">EXTREMO registra y notifica</text>
   <text x="1085" y="745" class="d">la alerta</text>
@@ -128,18 +139,23 @@
   <text x="592" y="320" class="l">GET clima [HTTPS]</text>
   <path class="c" d="M585,515 L585,640"/>
   <text x="592" y="580" class="l">SQL · pool psycopg</text>
+  <path class="c" d="M520,515 L400,640"/>
+  <text x="372" y="585" class="l">GET/SETEX clima</text>
   <path class="c" d="M650,515 L790,640"/>
-  <text x="705" y="565" class="l">caché + XADD evento</text>
+  <text x="700" y="565" class="l">publica riesgo.calculado.* [AMQP]</text>
   <path class="c" d="M940,705 L980,705"/>
-  <text x="930" y="635" class="l">XREADGROUP</text>
+  <text x="935" y="635" class="l">consume [AMQP]</text>
   <path class="c" d="M1085,760 L1085,835 L585,835 L585,771"/>
   <text x="760" y="828" class="l">INSERT alerta [SQL]</text>
   <path class="c" d="M1190,705 L1265,705"/>
   <text x="1195" y="695" class="l">Notifica</text>
+  <path class="c" d="M860,400 L860,130"/>
+  <text x="866" y="160" class="l">invoke_endpoint</text>
+  <text x="866" y="176" class="l">[HTTPS · SigV4 · rol IAM]</text>
   <path class="c" d="M1085,300 L1085,400"/>
   <text x="1092" y="355" class="l">PromQL</text>
   <path class="m" d="M980,470 L940,470"/>
   <path class="m" d="M1085,515 L1085,645"/>
   <path class="m" d="M1020,400 C1000,290 700,290 650,400"/>
-  <text x="760" y="300" class="l">scrape /metrics (api, ia, worker)</text>
+  <text x="760" y="300" class="l">scrape /metrics (api, ia, worker, rabbitmq)</text>
 </svg>

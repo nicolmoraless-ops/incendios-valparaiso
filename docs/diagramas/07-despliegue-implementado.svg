@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+  </defs>
+  <style>
+    text { font-family: 'Segoe UI', Arial, sans-serif; }
+    .tit { font-size: 20px; font-weight: 700; fill: #222; }
+    .sub { font-size: 12px; fill: #555; }
+    .b { font-size: 13px; font-weight: 700; fill: #232f3e; }
+    .bo { font-size: 13px; font-weight: 700; fill: #c2410c; }
+    .n { font-size: 13px; font-weight: 700; fill: #fff; text-anchor: middle; }
+    .k { font-size: 10.5px; fill: #f1f5f9; text-anchor: middle; font-style: italic; }
+    .l { font-size: 11px; fill: #333; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+    .nt { font-size: 11.5px; fill: #444; }
+    .c { stroke: #555; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+    .cd { stroke: #555; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; marker-end: url(#a); }
+    .ct { fill: #438DD5; } .px { fill: #1f6feb; } .mq { fill: #c2410c; } .db { fill: #3B48CC; }
+    .mon { fill: #6b7280; } .aws { fill: #7a5b00; } .ex { fill: #8C8C8C; }
+  </style>
+  <rect width="1400" height="860" fill="#fff"/>
+  <text x="24" y="34" class="tit">Despliegue implementado (EP3): AWS EC2 + SageMaker + CloudWatch</text>
+  <text x="24" y="54" class="sub">Prototipo operativo en una instancia (Docker Compose). El diseño de producción multi-AZ (EKS, RDS, ElastiCache, Amazon MQ, ALB, WAF) está en 05-despliegue.</text>
+
+  <!-- Externos -->
+  <circle cx="80" cy="140" r="20" fill="#08427B"/>
+  <rect x="20" y="160" width="120" height="58" rx="16" fill="#08427B"/>
+  <text x="80" y="185" class="n">Usuario</text><text x="80" y="202" class="k">navegador · Postman</text>
+  <rect x="20" y="300" width="120" height="60" rx="8" class="ex"/><text x="80" y="326" class="n">GitHub Actions</text><text x="80" y="343" class="k">CI/CD · SSH deploy</text>
+  <rect x="20" y="430" width="120" height="60" rx="8" class="ex"/><text x="80" y="456" class="n">Open-Meteo</text><text x="80" y="473" class="k">clima real · HTTPS</text>
+
+  <!-- AWS Cloud -->
+  <rect x="180" y="75" width="1200" height="765" rx="12" fill="#fffaf2" stroke="#ff9900" stroke-width="2"/>
+  <text x="196" y="98" class="bo">AWS Cloud · región us-east-1</text>
+
+  <!-- EC2 -->
+  <rect x="210" y="115" width="760" height="555" rx="10" fill="#f8fafc" stroke="#232f3e" stroke-width="1.8" stroke-dasharray="9 5"/>
+  <text x="226" y="138" class="b">EC2 t3.medium (2 vCPU · 4 GiB) · Ubuntu 24.04 · EBS gp3 30 GB cifrado · IP elástica</text>
+  <text x="226" y="156" class="sub">Security group: 443/80 público · 22 solo IP del equipo · rol IAM de instancia (sin claves en el servidor) · Docker Compose</text>
+
+  <rect x="235" y="180" width="170" height="62" rx="8" class="px"/><text x="320" y="206" class="n">Caddy :443</text><text x="320" y="223" class="k">TLS Let's Encrypt · HSTS</text>
+  <rect x="445" y="180" width="170" height="62" rx="8" class="ct"/><text x="530" y="206" class="n">Nginx (lb)</text><text x="530" y="223" class="k">least_conn · rate limit · CSP</text>
+  <rect x="655" y="180" width="140" height="62" rx="8" class="ct"/><text x="725" y="206" class="n">Frontend</text><text x="725" y="223" class="k">mapa + dashboard</text>
+  <rect x="820" y="180" width="130" height="62" rx="8" class="mon"/><text x="885" y="206" class="n">Grafana</text><text x="885" y="223" class="k">grafana.&lt;dominio&gt;</text>
+
+  <rect x="445" y="290" width="170" height="50" rx="8" class="ct"/><text x="530" y="312" class="n">api-1</text><text x="530" y="328" class="k">FastAPI · JWT/RBAC</text>
+  <rect x="445" y="350" width="170" height="50" rx="8" class="ct"/><text x="530" y="372" class="n">api-2</text><text x="530" y="388" class="k">réplica · failover</text>
+  <rect x="655" y="310" width="170" height="70" rx="8" class="ct"/><text x="740" y="336" class="n">Servicio IA</text><text x="740" y="352" class="k">adaptador SageMaker</text><text x="740" y="367" class="k">fallback modelo local</text>
+
+  <rect x="235" y="440" width="170" height="62" rx="8" class="mq"/><text x="320" y="466" class="n">RabbitMQ</text><text x="320" y="483" class="k">exchange riesgo · cola alertas · DLQ</text>
+  <rect x="235" y="560" width="170" height="62" rx="8" class="ct"/><text x="320" y="586" class="n">Worker</text><text x="320" y="603" class="k">alertas ALTO/EXTREMO</text>
+  <rect x="445" y="440" width="170" height="62" rx="8" class="db"/><text x="530" y="466" class="n">PostgreSQL + PostGIS</text><text x="530" y="483" class="k">consultas · alertas</text>
+  <rect x="655" y="440" width="170" height="62" rx="8" class="db"/><text x="740" y="466" class="n">Redis</text><text x="740" y="483" class="k">caché clima TTL 600 s</text>
+  <rect x="820" y="290" width="130" height="62" rx="8" class="mon"/><text x="885" y="316" class="n">Prometheus</text><text x="885" y="333" class="k">scrape 10 s · alertas</text>
+
+  <!-- Servicios AWS administrados -->
+  <rect x="1010" y="115" width="345" height="250" rx="10" fill="#fdf6e3" stroke="#7a5b00" stroke-width="1.5"/>
+  <text x="1026" y="138" class="b">Amazon SageMaker (AIaaS)</text>
+  <rect x="1030" y="155" width="305" height="60" rx="8" class="aws"/><text x="1182" y="181" class="n">Training Job</text><text x="1182" y="198" class="k">contenedor SKLearn 1.2-1 · ml.m5.large · train.py</text>
+  <rect x="1030" y="250" width="305" height="85" rx="8" class="aws"/><text x="1182" y="276" class="n">Endpoint incendios-riesgo-rf</text><text x="1182" y="293" class="k">ml.t2.medium · inference.py (nivel + explicación)</text><text x="1182" y="309" class="k">auto-scaling 1–2 instancias · HTTPS + SigV4</text>
+
+  <rect x="1010" y="395" width="345" height="90" rx="10" fill="#ecfdf5" stroke="#15803d" stroke-width="1.5"/>
+  <text x="1026" y="418" class="b">Amazon S3</text>
+  <text x="1026" y="440" class="nt">s3://sagemaker-us-east-1-&lt;cuenta&gt;/incendios/</text>
+  <text x="1026" y="460" class="nt">datos/dataset_incendios_sintetico.csv · modelos/model.tar.gz</text>
+
+  <rect x="1010" y="515" width="345" height="155" rx="10" fill="#fdf2f8" stroke="#be185d" stroke-width="1.5"/>
+  <text x="1026" y="538" class="b">Amazon CloudWatch</text>
+  <text x="1026" y="560" class="nt">• Logs: /incendios-valparaiso/app (driver awslogs, 12 contenedores)</text>
+  <text x="1026" y="580" class="nt">• Métricas: EC2 (CPU, red, status checks)</text>
+  <text x="1026" y="600" class="nt">• Métricas SageMaker: Invocations, ModelLatency p50/p95/p99</text>
+  <text x="1026" y="620" class="nt">• Dashboard "incendios-valparaiso" + 3 alarmas</text>
+  <text x="1026" y="640" class="nt">• Logs del Training Job y del endpoint</text>
+
+  <rect x="210" y="700" width="760" height="120" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="226" y="723" class="b">Flujo principal (entrada → procesamiento → modelo → resultado → persistencia)</text>
+  <text x="226" y="745" class="nt">1. HTTPS → Caddy → Nginx → api-1/api-2   2. Clima: Redis (hit) u Open-Meteo (miss)   3. API → Servicio IA → SageMaker</text>
+  <text x="226" y="765" class="nt">4. Nivel + probabilidades + explicación → PostgreSQL   5. Evento → RabbitMQ → Worker → alerta</text>
+  <text x="226" y="785" class="nt">6. Respuesta al usuario con recomendación   7. Métricas → Prometheus/Grafana · logs → CloudWatch</text>
+  <text x="226" y="805" class="nt">Despliegue: GitHub Actions (lint → pruebas → build → e2e) → SSH → git pull + docker compose up --wait (rollback si falla)</text>
+
+  <!-- Relaciones -->
+  <path class="c" d="M140,190 L235,205"/><text x="150" y="182" class="l">HTTPS 443</text>
+  <path class="c" d="M405,211 L445,211"/>
+  <path class="c" d="M615,205 L655,205"/>
+  <path class="c" d="M500,242 L500,290"/>
+  <path class="c" d="M560,242 L560,350"/>
+  <path class="c" d="M380,180 L380,170 L900,170 L900,180"/>
+  <path class="c" d="M615,330 L655,340"/>
+  <path class="c" d="M825,365 L995,365 L995,300 L1030,300"/><text x="835" y="385" class="l">invoke_endpoint [HTTPS · SigV4]</text>
+  <path class="c" d="M445,375 L405,450"/><text x="392" y="420" class="l">AMQP</text>
+  <path class="c" d="M320,502 L320,560"/><text x="328" y="535" class="l">consume</text>
+  <path class="c" d="M405,590 L530,590 L530,502"/><text x="440" y="583" class="l">INSERT alerta</text>
+  <path class="c" d="M530,400 L530,440"/>
+  <path class="c" d="M600,400 L700,440"/>
+  <path class="c" d="M885,290 L885,242"/>
+  <path class="cd" d="M820,330 L825,330"/>
+  <path class="c" d="M140,330 L210,330"/><text x="145" y="320" class="l">SSH 22</text>
+  <path class="c" d="M445,400 C300,420 160,440 140,455"/><text x="150" y="425" class="l">HTTPS</text>
+  <path class="c" d="M1182,215 L1182,250"/><text x="1190" y="238" class="l">model.tar.gz</text>
+  <path class="cd" d="M1182,395 L1182,335"/><text x="1190" y="368" class="l">artefacto / dataset</text>
+  <path class="cd" d="M970,600 L1010,600"/><text x="935" y="590" class="l">logs</text>
+  <path class="cd" d="M1300,365 L1300,515"/><text x="1306" y="500" class="l">métricas</text>
+</svg>

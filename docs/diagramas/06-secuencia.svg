@@ -22,7 +22,7 @@
     <rect x="30" y="55" width="120" height="40" rx="6" fill="#08427B"/><text x="90" y="80" class="p">Usuario</text>
     <rect x="195" y="55" width="130" height="40" rx="6" fill="#438DD5"/><text x="260" y="80" class="p">Nginx / ALB</text>
     <rect x="365" y="55" width="130" height="40" rx="6" fill="#438DD5"/><text x="430" y="80" class="p">API Gateway</text>
-    <rect x="535" y="55" width="130" height="40" rx="6" fill="#c2410c"/><text x="600" y="80" class="p">Redis</text>
+    <rect x="535" y="55" width="130" height="40" rx="6" fill="#c2410c"/><text x="600" y="80" class="p">Redis · RabbitMQ</text>
     <rect x="705" y="55" width="130" height="40" rx="6" fill="#8C8C8C"/><text x="770" y="80" class="p">Open-Meteo</text>
     <rect x="875" y="55" width="130" height="40" rx="6" fill="#438DD5"/><text x="940" y="80" class="p">Servicio IA</text>
     <rect x="1045" y="55" width="130" height="40" rx="6" fill="#3B48CC"/><text x="1110" y="80" class="p">PostGIS</text>
@@ -53,18 +53,18 @@
   <path class="c" d="M436,345 L764,345"/><text x="660" y="339" class="m">miss → 6. GET forecast</text>
   <path class="r" d="M764,362 L606,362 L606,362"/><text x="690" y="374" class="m">SETEX 600 s</text>
 
-  <path class="c" d="M436,410 L934,410"/><text x="690" y="403" class="m">7. POST /v1/predict (X-Internal-Key, 6 variables)</text>
+  <path class="c" d="M436,410 L934,410"/><text x="690" y="403" class="m">7. POST /v1/predict → SageMaker invoke_endpoint</text>
   <rect x="934" y="415" width="12" height="40" class="act"/>
-  <path class="r" d="M934,465 L442,465"/><text x="690" y="458" class="m">8. {nivel, probabilidades, modelo_version}</text>
+  <path class="r" d="M934,465 L442,465"/><text x="690" y="458" class="m">8. {nivel, probabilidades, explicación}</text>
   <path class="c" d="M436,500 L1104,500"/><text x="770" y="493" class="m">9. INSERT consulta (geom POINT 4326)</text>
-  <path class="c" d="M436,535 L594,535"/><text x="515" y="528" class="m">10. XADD riesgo.calculado</text>
+  <path class="c" d="M436,535 L594,535"/><text x="515" y="528" class="m">10. publish riesgo.calculado.* (AMQP)</text>
   <path class="r" d="M424,580 L266,580"/><text x="345" y="573" class="m">11. 200 {nivel, …}</text>
   <path class="r" d="M254,600 L96,600"/><text x="172" y="593" class="m">12. respuesta + X-Upstream</text>
 
   <rect x="580" y="625" width="760" height="105" class="frame"/>
   <text x="586" y="639" class="fl">asíncrono  (Event-Driven)</text>
-  <path class="c" d="M606,660 L1284,660"/><text x="945" y="653" class="m">13. XREADGROUP alertas → evento</text>
+  <path class="c" d="M606,660 L1284,660"/><text x="945" y="653" class="m">13. entrega desde cola "alertas"</text>
   <rect x="1284" y="665" width="12" height="55" class="act"/>
   <path class="c" d="M1284,690 L1116,690"/><text x="1190" y="684" class="m">14. INSERT alerta si ALTO/EXTREMO</text>
-  <path class="c" d="M1284,715 L606,715"/><text x="945" y="709" class="m">15. XACK</text>
+  <path class="c" d="M1284,715 L606,715"/><text x="945" y="709" class="m">15. basic_ack</text>
 </svg>

@@ -8,7 +8,7 @@ Uso desde el PC (credenciales del Learner Lab en ~/.aws/credentials):
 
 Flujo: dataset CSV → S3 → SageMaker Training Job (contenedor SKLearn administrado, ml.m5.large,
 mismo train.py que el build local) → model.tar.gz en S3 → endpoint HTTPS (inference.py).
-El rol de ejecución es LabRole (AWS Academy no permite crear roles IAM).
+El rol de ejecución es LabRole en AWS Academy o incendios-sagemaker-role en una cuenta propia.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 import boto3
+import roles
 import sagemaker
 from sagemaker.serverless import ServerlessInferenceConfig
 from sagemaker.sklearn.estimator import SKLearn
@@ -32,8 +33,7 @@ CASO = {"temperatura": 33, "humedad": 20, "viento": 38, "dias_sin_lluvia": 45, "
 
 sesion_boto = boto3.Session(region_name=REGION)
 sesion = sagemaker.Session(boto_session=sesion_boto)
-cuenta = sesion_boto.client("sts").get_caller_identity()["Account"]
-ROL = f"arn:aws:iam::{cuenta}:role/LabRole"
+ROL = roles.rol_sagemaker()  # LabRole en AWS Academy; incendios-sagemaker-role en cuenta propia
 
 
 def registrar(datos: dict):
@@ -70,7 +70,12 @@ def desplegar(serverless: bool, tipo_endpoint: str):
         modelo.deploy(endpoint_name=ENDPOINT, serverless_inference_config=ServerlessInferenceConfig(
             memory_size_in_mb=2048, max_concurrency=5))
     else:
-        modelo.deploy(endpoint_name=ENDPOINT, initial_instance_count=1, instance_type=tipo_endpoint)
+        try:
+            modelo.deploy(endpoint_name=ENDPOINT, initial_instance_count=1, instance_type=tipo_endpoint)
+        except Exception as e:  # noqa: BLE001 - tipo no disponible/cuota en la cuenta
+            print(f"{tipo_endpoint} no disponible ({e}); se usa ml.m5.large")
+            tipo_endpoint = "ml.m5.large"
+            modelo.deploy(endpoint_name=ENDPOINT, initial_instance_count=1, instance_type=tipo_endpoint)
         autoescalado()
 
     registrar({

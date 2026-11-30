@@ -131,8 +131,8 @@ Job + endpoint) · logs, métricas y alarmas en **CloudWatch** · manifiestos de
 | Interpretabilidad (contribución por variable) y recomendación | ✅ | ✅ | |
 | 2 réplicas de API + balanceo + failover | ✅ | ✅ | |
 | Seguridad: JWT, RBAC, bcrypt, clave interna, rate limiting, CSP | ✅ | ✅ | |
-| HTTPS (Caddy + Let's Encrypt) y logs en CloudWatch | ✅ | en AWS | |
-| Modelo en SageMaker (Training Job + endpoint + fallback) | ✅ | en AWS | |
-| CI/CD GitHub Actions | ✅ | en GitHub | |
+| HTTPS (Caddy + Let's Encrypt) y logs en CloudWatch | ✅ (scripts) | ❌ no ejecutado: sin acceso a cuenta AWS | |
+| Modelo en SageMaker (Training Job + endpoint + fallback) | ✅ (scripts) | fallback local ✅ · SageMaker ❌ no ejecutado | |
+| CI/CD GitHub Actions | ✅ | ✅ (calidad y build-e2e en verde) | |
 | EKS multi-AZ, RDS/ElastiCache/Amazon MQ administrados, WAF | | | ✅ (diseño EP2, `deployment/k8s/`) |
 | Datos históricos reales de CONAF/DMC | | | ✅ (hoy: dataset sintético) |

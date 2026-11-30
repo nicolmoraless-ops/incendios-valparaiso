@@ -4,6 +4,7 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-aws/
 .pytest_cache/
 .ruff_cache/
 modelo/
@@ -12,3 +13,6 @@ deployment/aws/estado.json
 deployment/k8s/02-secrets.yaml
 docs/evidencias/locust/*_failures.csv
 videos/*.mp4
+# Copias de entregas anteriores (EP2) que no forman parte del repositorio
+entregables/
+incendios-valparaiso/

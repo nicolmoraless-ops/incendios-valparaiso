@@ -10,6 +10,12 @@ permite otras regiones.
 - Python 3.12 y Git en el PC. Desde la raíz del repositorio: `pip install -r deployment/aws/requirements.txt`.
 - Archivo `.env` en la raíz con contraseñas reales (copia de `.env.example`).
 
+## 1-b. Alternativa: cuenta AWS propia
+Los scripts detectan si existen `LabRole`/`LabInstanceProfile`. Si no existen, crean roles de mínimo
+privilegio (`roles.py`): `incendios-sagemaker-role` y `incendios-ec2-role`. Credenciales: usuario IAM
+`incendios-deploy` con access key en `~/.aws/credentials` (`[default]` con `aws_access_key_id` y
+`aws_secret_access_key`). Después de la evaluación, borrar la access key y el usuario en IAM.
+
 ## 1. Iniciar el laboratorio y cargar credenciales (en cada sesión)
 1. AWS Academy → curso → **Modules → Launch AWS Academy Learner Lab → Start Lab**. Esperar el círculo verde.
 2. Botón **AWS Details → AWS CLI: Show**. Copiar el bloque completo `[default] …`.

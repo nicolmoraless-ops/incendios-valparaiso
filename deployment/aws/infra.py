@@ -1,4 +1,4 @@
-"""Infraestructura AWS del proyecto (AWS Academy Learner Lab, región us-east-1).
+"""Infraestructura AWS del proyecto (región us-east-1; AWS Academy o cuenta propia).
 
 Uso desde el PC (con las credenciales del Learner Lab en ~/.aws/credentials):
   python deployment/aws/infra.py crear        # key pair, security group, IP elástica, EC2
@@ -7,8 +7,8 @@ Uso desde el PC (con las credenciales del Learner Lab en ~/.aws/credentials):
   python deployment/aws/infra.py eliminar     # libera EC2, IP elástica y security group
 
 Decisiones (restricciones de AWS Academy):
-  - Rol de la instancia: LabInstanceProfile (no se pueden crear roles IAM). Da acceso a
-    CloudWatch Logs y SageMaker sin claves dentro del servidor.
+  - Rol de la instancia: LabInstanceProfile en AWS Academy; en otra cuenta, incendios-ec2-role
+    (roles.py, mínimo privilegio). Da acceso a CloudWatch Logs y al endpoint sin claves en el servidor.
   - IMDSv2 con hop limit 2: los contenedores (servicio IA) obtienen credenciales del rol.
   - IP elástica: la IP no cambia cuando el laboratorio se detiene y se reanuda; el dominio
     <ip>.sslip.io resuelve a esa IP y permite un certificado TLS real.
@@ -25,6 +25,7 @@ import urllib.request
 from pathlib import Path
 
 import boto3
+import roles
 
 REGION = "us-east-1"
 NOMBRE = "incendios-valparaiso"
@@ -97,7 +98,7 @@ def crear():
         inst = ec2.run_instances(
             ImageId=ami, InstanceType=TIPO, KeyName=NOMBRE, MinCount=1, MaxCount=1,
             SecurityGroupIds=[estado["sg"]], UserData=USER_DATA,
-            IamInstanceProfile={"Name": "LabInstanceProfile"},
+            IamInstanceProfile={"Name": roles.perfil_ec2()},
             MetadataOptions={"HttpTokens": "required", "HttpPutResponseHopLimit": 2},
             BlockDeviceMappings=[{"DeviceName": "/dev/sda1",
                                   "Ebs": {"VolumeSize": DISCO_GB, "VolumeType": "gp3", "Encrypted": True}}],

@@ -47,6 +47,6 @@ Ejecutar:
 | Unitarias + integración | Local (Windows, Python 3.12) | **15/15 aprobadas** | `pruebas/junit-unit-integracion.xml`, `pruebas/salida-unit-integracion.txt` |
 | Funcionales | Local (Docker Compose, 11 contenedores) | **12/12 aprobadas** | `pruebas/junit-funcionales-local.xml`, `pruebas/salida-funcionales-local.txt` |
 | Carga | Local (Docker Compose) | 2 726 solicitudes, **0 % error**, p95 73 ms | `locust/local_stats.csv` |
-| Funcionales | AWS (HTTPS) | *Pendiente: ejecutar tras el despliegue* | `pruebas/junit-funcionales-aws.xml` |
-| Carga | AWS (HTTPS) | *Pendiente* | `locust/aws_stats.csv` |
-| CI (GitHub Actions) | ubuntu-latest | *Ver la pestaña Actions del repositorio* | Artefactos `reporte-*` |
+| Funcionales | AWS (HTTPS) | No ejecutado: sin acceso a una cuenta AWS al cierre | — |
+| Carga | AWS (HTTPS) | No ejecutado: sin acceso a una cuenta AWS al cierre | — |
+| CI (GitHub Actions) | ubuntu-latest | **Aprobado** (lint, 15 unitarias/integración, build y 12 funcionales) | Pestaña Actions, artefactos `reporte-*` |
