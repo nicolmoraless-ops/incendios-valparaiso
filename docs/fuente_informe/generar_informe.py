@@ -611,15 +611,15 @@ def bloques(c: Constructor):
 
 
 ANEXO = [
-    ("Aplicación final", "URL de la aplicación en AWS (sección 7.1)", "pendiente"),
+    ("Aplicación final", "Servidor Ubuntu propio (demo) · local http://localhost:8080 · HTTPS por Cloudflare Tunnel", "Implementado y probado"),
     ("GitHub", REPO, "Implementado"),
-    ("API / Swagger", "<dominio>/api/docs · <dominio>/api/openapi.json", "Implementado y probado (local)"),
-    ("Monitoreo", "grafana.<dominio> · CloudWatch dashboard incendios-valparaiso", "Implementado"),
+    ("API / Swagger", "/api/docs · /api/openapi.json (en el servidor de la demo)", "Implementado y probado"),
+    ("Monitoreo", "Grafana (puerto 3000) · capturas en docs/evidencias · CloudWatch: script no ejecutado", "Implementado y probado"),
     ("Pruebas", "docs/evidencias/casos_de_prueba.md · tests/", "Probado (27/27)"),
     ("CI/CD", f"{REPO}/actions", "Probado (calidad y build-e2e)"),
-    ("Cápsula técnica", "LINKS_PROYECTO.md", "pendiente"),
-    ("Manual de usuario", "LINKS_PROYECTO.md", "pendiente"),
-    ("Pitch", "LINKS_PROYECTO.md", "pendiente"),
+    ("Cápsula técnica", "https://www.youtube.com/watch?v=5_DzMhrQa6g", "Publicado"),
+    ("Manual de usuario", "https://www.youtube.com/watch?v=5-JAnow_xo0", "Publicado"),
+    ("Pitch", "https://www.youtube.com/watch?v=vwoUBDYMvjI", "Publicado"),
 ]
 
 

@@ -6,7 +6,7 @@
 - Unos minutos antes, generar tráfico para que Grafana tenga datos.
 - Grabar con Win+Alt+R, o con Meet/Discord compartiendo pantalla si hablan los tres.
 - **Nunca mostrar el archivo `.env` ni las contraseñas en pantalla.**
-- Donde dice A / B / C: decidan quién es cada integrante. Cada uno debe hablar al menos una vez en la cápsula técnica.
+- Los 3 videos los graba y narra un solo integrante (acordado con la docente), con OBS: pantalla y cámara para el pitch.
 
 ---
 
@@ -65,34 +65,34 @@ Audiencia: el usuario final. Mostrar cada paso con calma.
 ## VIDEO 3 · CÁPSULA TÉCNICA (8 a 10 minutos)
 Alternar la PPT (`presentacion_capsula/PPT_Capsula_Tecnica.pdf`) con el sistema real.
 
-**[A] Lámina 1: problema y objetivos (0:00–0:45)**
-"Somos el Equipo 4. Nuestro sistema clasifica el riesgo de incendio forestal por comuna en la Región de Valparaíso, combinando clima real con variables del territorio y un modelo de IA. Los objetivos son: un modelo desplegable en una plataforma de IA como servicio, una API REST documentada, resultados interpretables, alertas asíncronas, seguridad y monitoreo. Aclaramos desde ya que el dataset de entrenamiento es sintético, basado en la regla 30-30-30 de CONAF."
+**Lámina 1: problema y objetivos (0:00–0:45)**
+"Hola, soy Nicolás Morales, del Equipo 4. Nuestro sistema clasifica el riesgo de incendio forestal por comuna en la Región de Valparaíso, combinando clima real con variables del territorio y un modelo de IA. Los objetivos son: un modelo desplegable en una plataforma de IA como servicio, una API REST documentada, resultados interpretables, alertas asíncronas, seguridad y monitoreo. Aclaramos desde ya que el dataset de entrenamiento es sintético, basado en la regla 30-30-30 de CONAF."
 
-**[A] Lámina 2: arquitectura (0:45–2:00)**
+**Lámina 2: arquitectura (0:45–2:00)**
 "La arquitectura es de microservicios. El usuario entra por un balanceador Nginx que reparte la carga entre dos copias de la API, hechas en FastAPI. La API valida al usuario con JWT, obtiene el clima, consulta el servicio de IA, guarda el resultado en PostgreSQL con PostGIS y publica un evento en RabbitMQ. Un worker consume ese evento y genera la alerta. Prometheus y Grafana monitorean todo. Respecto a EP2, cambiamos Redis Streams por RabbitMQ, como pide esta evaluación."
 
-**[B] Pantalla: terminal y GitHub (2:00–3:00)**
+**Pantalla: terminal y GitHub (2:00–3:00)**
 *(mostrar `docker compose ps` y la estructura del repositorio)*
-"Estos son los once contenedores corriendo en nuestro servidor: un notebook con Ubuntu Server de 16 GB. El diseño apunta a AWS: entrenamiento y endpoint en SageMaker, servidor en EC2 y monitoreo en CloudWatch. Está implementado en scripts, en la carpeta deployment/aws, pero no pudimos ejecutarlo porque no tuvimos acceso a una cuenta AWS. Por eso lo desplegamos en un servidor propio con el mismo Docker Compose, y el servicio de IA cambia a SageMaker con una sola variable. Elegimos SageMaker por rendimiento, porque escala solo; por costo, porque el entrenamiento se paga por segundos; y por flexibilidad, porque podemos cambiar de modelo sin tocar la API."
+"Estos son los once contenedores corriendo. En este video los muestro en mi equipo; para la demostración en vivo usamos un servidor propio: un notebook con Ubuntu Server de 16 GB, con exactamente la misma configuración. El diseño apunta a AWS: entrenamiento y endpoint en SageMaker, servidor en EC2 y monitoreo en CloudWatch. Está implementado en scripts, en la carpeta deployment/aws, pero no pudimos ejecutarlo porque no tuvimos acceso a una cuenta AWS. Por eso lo desplegamos en un servidor propio con el mismo Docker Compose, y el servicio de IA cambia a SageMaker con una sola variable. Elegimos SageMaker por rendimiento, porque escala solo; por costo, porque el entrenamiento se paga por segundos; y por flexibilidad, porque podemos cambiar de modelo sin tocar la API."
 
-**[B] Lámina 4 + archivo model/README.md: modelo y métricas (3:00–4:30)**
+**Lámina 4 + archivo model/README.md: modelo y métricas (3:00–4:30)**
 "El modelo es un Random Forest de 150 árboles, entrenado con 20 000 filas y seis variables: temperatura, humedad, viento, días sin lluvia, vegetación y pendiente. Obtiene un accuracy de 0,87 y un F1 macro de 0,82, con validación cruzada de 0,83. Atendiendo la retroalimentación de EP2, reforzamos la validación: lo comparamos con tres modelos de referencia y lo probamos con un dataset independiente, donde mantiene 0,87. Encontramos una limitación: detecta los casos extremos con un recall de 0,65, menos que una regresión logística. Es nuestra principal oportunidad de mejora. Para la interpretabilidad, cada variable se reemplaza por su valor típico y se mide cuánto cambia la probabilidad."
 
-**[C] Pantalla: Swagger (4:30–5:45)**
+**Pantalla: Swagger (4:30–5:45)**
 *(Authorize → POST /api/v1/riesgo → Execute)*
 "Aquí está la API documentada con OpenAPI. Me autentico y envío una consulta. La respuesta trae el nivel, las probabilidades, la explicación y la recomendación, con código 200. Si no envío token, la respuesta es 401; si un analista intenta ver las alertas, 403; y si los datos están fuera de rango, 422."
 
-**[C] Pantalla: terminal con pytest o GitHub Actions (5:45–6:45)**
+**Pantalla: terminal con pytest o GitHub Actions (5:45–6:45)**
 "Tenemos 27 pruebas automatizadas: unitarias del modelo y la seguridad, de integración del servicio de IA, y funcionales e interoperabilidad, por ejemplo que un evento viaje de la API a RabbitMQ y termine en una alerta. Todas se ejecutan en GitHub Actions en cada cambio: lint, pruebas, construcción y pruebas sobre el sistema completo."
 
-**[A] Pantalla: Grafana con tráfico (6:45–7:45)**
+**Pantalla: Grafana con tráfico (6:45–7:45)**
 "Hicimos pruebas de carga con Locust. En local: p50 de 56 milisegundos, p95 de 73 y p99 de 100, con 23 solicitudes por segundo y cero errores. Por internet, a través de HTTPS, el p95 fue de 130 milisegundos, también sin errores. Aquí se ve el tráfico repartido entre las dos réplicas, la latencia y el uso de CPU y memoria."
 
-**[B] Pantalla: seguridad (7:45–8:45)**
+**Pantalla: seguridad (7:45–8:45)**
 *(cerrar sesión → 401; analista → 403; muchos intentos de login → 429)*
 "En seguridad aplicamos JWT con sesiones de 30 minutos, roles, contraseñas cifradas con bcrypt, una clave interna entre la API y el servicio de IA, límite de intentos y cabeceras de seguridad. El acceso es por HTTPS, con HSTS y redirección desde HTTP."
 
-**[C] Lámina 6: estado y cierre (8:45–9:45)**
+**Lámina 6: estado y cierre (8:45–9:45)**
 "En resumen: implementamos y probamos el flujo completo, la interpretabilidad, RabbitMQ, la seguridad, el monitoreo y el CI/CD. Quedan pendientes ejecutar el despliegue en AWS, entrenar con datos reales de CONAF y pasar a una arquitectura multi-zona. El costo estimado del prototipo en AWS es de unos 78 dólares al mes. Gracias."
 
 ---

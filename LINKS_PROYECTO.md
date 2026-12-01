@@ -1,7 +1,6 @@
 # Enlaces del proyecto · Equipo 4 · ITY1102
 
-> Completar las filas marcadas con *(pendiente)* antes de la entrega. Las credenciales de demostración
-> **no** se escriben aquí: se entregan a la docente por un canal privado.
+> Las credenciales de demostración **no** se escriben aquí: se entregan a la docente por un canal privado.
 
 | Recurso | Enlace | Estado |
 |---|---|---|
@@ -18,8 +17,8 @@
 | Ficha del modelo y métricas | [`model/README.md`](model/README.md) | ✅ |
 | Dataset de entrenamiento | [`data/dataset_incendios_sintetico.csv`](data/dataset_incendios_sintetico.csv) | ✅ |
 | Diagramas (C4, despliegue, secuencia) | [`docs/diagramas/`](docs/diagramas/) | ✅ |
-| Cápsula técnica (8–10 min) | *(pendiente: enlace YouTube no listado / Drive)* | |
-| Pitch ejecutivo (2 min) | *(pendiente)* | |
-| Manual de usuario (3–5 min) | *(pendiente)* | |
+| Cápsula técnica integrada | https://www.youtube.com/watch?v=5_DzMhrQa6g | ✅ Publicado (YouTube, no listado) |
+| Pitch ejecutivo (2 min) | https://www.youtube.com/watch?v=vwoUBDYMvjI | ✅ Publicado (YouTube, no listado) |
+| Manual de usuario | https://www.youtube.com/watch?v=5-JAnow_xo0 | ✅ Publicado (YouTube, no listado) |
 | PPT de apoyo de la cápsula | [`presentacion_capsula/PPT_Capsula_Tecnica.pdf`](presentacion_capsula/PPT_Capsula_Tecnica.pdf) | ✅ |
 | Guiones (pitch, cápsula, manual, demo) | [`docs/guiones.md`](docs/guiones.md) | ✅ |

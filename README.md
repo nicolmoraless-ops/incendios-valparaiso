@@ -10,7 +10,7 @@ EXTREMO. La respuesta **explica qué variables pesaron** e incluye una **recomen
 Si el riesgo es ALTO o EXTREMO, un evento viaja por **RabbitMQ** hasta el worker, que registra una
 alerta para las brigadas. Todo es observable en **Grafana/Prometheus** y **CloudWatch**.
 
-> **Enlaces**: ver [`LINKS_PROYECTO.md`](LINKS_PROYECTO.md) (aplicación, Swagger, monitoreo y videos).
+> **Enlaces**: ver [`LINKS_PROYECTO.md`](LINKS_PROYECTO.md). Videos: [Pitch](https://www.youtube.com/watch?v=vwoUBDYMvjI) · [Manual de usuario](https://www.youtube.com/watch?v=5-JAnow_xo0) · [Cápsula técnica](https://www.youtube.com/watch?v=5_DzMhrQa6g).
 > **Datos**: el dataset de entrenamiento es **sintético** (regla 30-30-30 de CONAF). Ver [`data/`](data/) y [`model/`](model/).
 
 ## Arquitectura
