@@ -1,84 +1,115 @@
-# Guiones · Entrega final 01/12 · Equipo 4
+# Guiones de los videos · Equipo 4
 
-Equipo de la demo: **notebook Ubuntu de 16 GB del equipo** (servidor portátil). Instalación única: `bash deployment/servidor/instalar.sh`.
-En Ubuntu no hay Docker Desktop: basta con `docker compose up -d` dentro de la carpeta.
-
-Preparación común (antes de grabar o presentar):
-1. Abrir Docker Desktop y esperar "Engine running".
-2. En PowerShell, dentro de la carpeta del proyecto: `docker compose up -d` y luego `docker compose ps` (todo *healthy*).
-3. Dejar abiertas estas pestañas: **App** `http://localhost:8080` · **Swagger** `http://localhost:8080/api/docs` ·
-   **Grafana** `http://localhost:3000` (dashboard "Riesgo de incendios – Operación del sistema") ·
-   **RabbitMQ** `http://localhost:15672` · **GitHub** (repositorio y pestaña *Actions*).
-4. Contraseñas: en el archivo `.env` (no mostrarlo en pantalla).
-5. Para que Grafana tenga datos, unos minutos antes:
-   `.venv\Scripts\locust -f tests/carga/locustfile.py --headless -u 30 -r 5 -t 10m --host http://localhost:8080`
-6. Grabación: Win + Alt + R (Xbox Game Bar), OBS o la grabación de Teams/Zoom. Micrófono probado.
+**Antes de grabar:**
+- Sistema abierto: el enlace del servidor de Nicolás o `http://localhost:8080` en tu PC.
+- Pestañas: aplicación · Swagger (`/api/docs`) · Grafana · GitHub (repositorio y pestaña *Actions*).
+- Unos minutos antes, generar tráfico para que Grafana tenga datos.
+- Grabar con Win+Alt+R, o con Meet/Discord compartiendo pantalla si hablan los tres.
+- **Nunca mostrar el archivo `.env` ni las contraseñas en pantalla.**
+- Donde dice A / B / C: decidan quién es cada integrante. Cada uno debe hablar al menos una vez en la cápsula técnica.
 
 ---
 
-## 1. Pitch ejecutivo (máximo 2:00) · audiencia: mandante, no técnica
+## VIDEO 1 · PITCH EJECUTIVO (máximo 2 minutos)
+Audiencia: el mandante, no técnico. Tono simple, sin siglas.
 
-| Tiempo | Qué se ve | Qué se dice |
-|---|---|---|
-| 0:00–0:20 | Mapa de la app | "Cada verano, la Región de Valparaíso enfrenta incendios forestales que llegan a las ciudades. Hoy, decidir dónde prevenir obliga a revisar por separado el clima, la vegetación y el terreno." |
-| 0:20–0:45 | Consulta de una comuna | "Creamos un sistema que, en segundos, clasifica el riesgo de cada comuna en bajo, medio, alto o extremo, usando el clima real del momento y un modelo de inteligencia artificial." |
-| 0:45–1:10 | Panel "¿Por qué este resultado?" y recomendación | "No es una caja negra: explica qué pesó más, por ejemplo la humedad baja, y recomienda qué hacer: reforzar patrullajes o activar el protocolo preventivo." |
-| 1:10–1:30 | Panel de alertas | "Si el riesgo es alto o extremo, el sistema genera una alerta automática para los jefes de brigada." |
-| 1:30–1:50 | Panel de situación | "Beneficia a CONAF, a SENAPRED y a los municipios: menos tiempo analizando datos, decisiones más rápidas y trazables." |
-| 1:50–2:00 | Logo / cierre | "El siguiente paso es entrenarlo con datos históricos reales de CONAF y llevarlo a la nube para toda la región." |
+**[PANTALLA: mapa de la aplicación]**
+"Cada verano, la Región de Valparaíso enfrenta incendios forestales que llegan hasta las ciudades. Hoy, para decidir dónde prevenir, los equipos deben revisar por separado el clima, el estado de la vegetación y el terreno. Eso toma tiempo, justo cuando más falta hace."
 
----
+**[PANTALLA: elegir Quilpué y presionar "Calcular riesgo"]**
+"Por eso creamos un sistema que, en segundos, clasifica el riesgo de incendio de cada comuna en bajo, medio, alto o extremo. Usa el clima real del momento y un modelo de inteligencia artificial."
 
-## 2. Cápsula técnica integrada (8–10 min) · PPT breve + evidencia real
+**[PANTALLA: resultado, recomendación y "¿Por qué este resultado?"]**
+"No es una caja negra: explica qué influyó más, por ejemplo una humedad muy baja, y recomienda qué hacer, como reforzar patrullajes o activar el protocolo preventivo."
 
-Usar `presentacion_capsula/PPT_Capsula_Tecnica.pdf` como hilo y **alternar** con el sistema real.
-Cada integrante presenta al menos un bloque.
+**[PANTALLA: entrar como admin y mostrar el panel de alertas]**
+"Cuando el riesgo es alto o extremo, el sistema genera una alerta automática para los jefes de brigada."
 
-| # | Tiempo | Diapositiva / pantalla | Puntos clave |
-|---|---|---|---|
-| 1 | 0:00–0:45 | PPT: problema y objetivos | Caso, mandante, objetivos; datos sintéticos declarados. |
-| 2 | 0:45–2:00 | PPT: C4 contenedores + diagrama de patrones | Microservicios, API Gateway, Event-Driven con **RabbitMQ**, cache-aside, alta disponibilidad. Cambio EP2→EP3: Redis Streams → RabbitMQ. |
-| 3 | 2:00–3:00 | Terminal: `docker compose ps` · GitHub (estructura, Dockerfiles, `deployment/aws`) | 11 contenedores, balanceo Nginx con 2 réplicas. **AWS: scripts de EC2, SageMaker y CloudWatch listos pero no ejecutados por falta de acceso a una cuenta AWS** (decirlo con claridad). Justificar SageMaker: rendimiento, costo, flexibilidad. |
-| 4 | 3:00–4:15 | `data/` + `model/README.md` + app (sección "Modelo en uso") | Dataset de 20 000 filas, variables, Random Forest con 150 árboles, accuracy 0,87, F1 macro 0,82, recall de EXTREMO 0,65 (limitación). Interpretabilidad: contribución por variable. |
-| 5 | 4:15–5:30 | **Swagger**: Authorize → POST /api/v1/riesgo → Execute | Request/response JSON, códigos 200/401/403/404/422, flujo API → IA → PostgreSQL → RabbitMQ → worker. Mostrar la cola en la consola de RabbitMQ. |
-| 6 | 5:30–6:30 | Terminal: `.venv\Scripts\pytest tests -v` (o la pestaña Actions en verde) | 27 casos: unitarias, integración, funcionales, interoperabilidad. CI: lint → pruebas → build → e2e. |
-| 7 | 6:30–7:30 | Grafana durante la carga · `docs/evidencias/locust/local_stats.csv` | p50 56 ms, p95 73 ms, p99 100 ms, 23 RPS, 0 % de errores (**medición local**). CPU/RAM por servicio. |
-| 8 | 7:30–8:30 | App: 401 sin token, analista → 403 en alertas; 429 en login; cabeceras en DevTools | JWT, RBAC, bcrypt, rate limiting, CSP; HTTPS configurado con Caddy para AWS (no verificado en local). |
-| 9 | 8:30–9:30 | PPT: tabla Implementado / Probado / Pendiente + costos | Costos estimados (prototipo ≈ USD 78/mes; producción EP2 USD 945/mes), RPO/RTO, optimizaciones. |
+**[PANTALLA: panel de situación con el mapa coloreado]**
+"Beneficia a CONAF, a SENAPRED y a los municipios: menos tiempo analizando datos y decisiones más rápidas y respaldadas."
+
+**[PANTALLA: volver al mapa]**
+"Hoy el sistema funciona de punta a punta y fue probado con 27 pruebas automáticas. El siguiente paso es entrenarlo con datos históricos reales de CONAF y llevarlo a la nube para toda la región."
 
 ---
 
-## 3. Manual de usuario (3–5 min) · audiencia: usuario final
+## VIDEO 2 · MANUAL DE USUARIO (3 a 5 minutos)
+Audiencia: el usuario final. Mostrar cada paso con calma.
 
-| Tiempo | Pantalla | Narración |
-|---|---|---|
-| 0:00–0:30 | Pantalla de login | "Para entrar, abra la dirección del sistema e ingrese su usuario y contraseña. Hay dos perfiles: analista, que consulta el riesgo, y administrador, que además ve las alertas." |
-| 0:30–1:15 | Pantalla principal | "A la izquierda está el mapa de las comunas; el color indica el último nivel calculado. Abajo, el panel de situación resume las consultas y la cantidad de riesgos extremos del día." |
-| 1:15–2:15 | Consulta | "Elija una comuna en la lista o haga clic en el mapa y presione **Calcular riesgo**. El sistema obtiene el clima actual automáticamente. Para simular un escenario, marque *Ingresar variables manualmente*." |
-| 2:15–3:15 | Resultado | "Arriba ve el nivel y la confianza. La recomendación indica qué hacer. Las barras muestran la probabilidad de cada nivel, y '¿Por qué este resultado?' lista las variables que más influyeron: rojo aumenta el riesgo y verde lo reduce." |
-| 3:15–3:45 | Historial y alertas | "El historial guarda cada consulta. Si inicia sesión como administrador, verá las alertas de riesgo alto o extremo." |
-| 3:45–4:30 | Mensajes de error | "*Credenciales inválidas*: revise usuario y clave. *Demasiados intentos*: espere un minuto. *Sesión expirada*: vuelva a ingresar (dura 30 minutos). *Fuente meteorológica no disponible*: use las variables manuales." |
-| 4:30–5:00 | Cierre | "Limitaciones: el sistema apoya la decisión, no reemplaza el criterio experto; el modelo se entrenó con datos simulados y cubre 10 comunas." |
+**1. Acceso** *(pantalla de login)*
+"Para usar el sistema, abra en su navegador la dirección entregada por el equipo. Ingrese su usuario y contraseña y presione Entrar. Hay dos perfiles: analista, que consulta el riesgo, y administrador, que además ve las alertas."
+
+**2. Pantalla principal** *(recorrer con el cursor)*
+"A la izquierda está el mapa con las comunas de la región. El color de cada punto indica su último nivel de riesgo: verde es bajo, amarillo medio, naranjo alto y rojo extremo. Abajo, el panel de situación muestra cuántas consultas y alertas hay, y cuántos casos extremos hubo en las últimas 24 horas."
+
+**3. Hacer una consulta** *(elegir una comuna y presionar el botón)*
+"Para consultar, elija una comuna en la lista o haga clic en ella en el mapa. Luego presione Calcular riesgo. El sistema obtiene automáticamente el clima actual de esa comuna."
+
+**4. Simular un escenario** *(marcar "Ingresar variables manualmente")*
+"Si quiere evaluar un escenario, por ejemplo un día de mucho calor, marque Ingresar variables manualmente, escriba la temperatura, la humedad, el viento y los días sin lluvia, y presione Calcular riesgo."
+
+**5. Interpretar el resultado** *(señalar cada parte)*
+"Arriba aparece el nivel de riesgo y qué tan seguro está el modelo. Debajo, una recomendación de qué hacer. Las barras muestran la probabilidad de cada nivel. Y en ¿Por qué este resultado? verá las variables que más influyeron: las marcadas en rojo aumentan el riesgo y las verdes lo reducen."
+
+**6. Historial y alertas** *(bajar en el panel derecho)*
+"El historial guarda las últimas consultas. Si entra como administrador, verá el panel de alertas con los riesgos altos y extremos."
+
+**7. Mensajes frecuentes**
+"Si aparece Credenciales inválidas, revise su usuario y contraseña. Demasiados intentos significa que debe esperar un minuto. Sesión expirada: la sesión dura 30 minutos, vuelva a ingresar. Y si dice Fuente meteorológica no disponible, use las variables manuales."
+
+**8. Limitaciones** *(volver al mapa)*
+"Recuerde: el sistema apoya la decisión, pero no reemplaza el criterio experto. El modelo fue entrenado con datos simulados y hoy cubre diez comunas."
 
 ---
 
-## 4. Presentación al mandante · 01/12 (15 min, sin PowerPoint)
+## VIDEO 3 · CÁPSULA TÉCNICA (8 a 10 minutos)
+Alternar la PPT (`presentacion_capsula/PPT_Capsula_Tecnica.pdf`) con el sistema real.
 
-| Bloque | Tiempo | Quién | Contenido |
-|---|---|---|---|
-| Pitch | 2 min | Integrante 1 | Igual al video del pitch, en vivo. |
-| Demo | ~10 min | Los tres | 1) Login como analista → consulta con clima real (Quilpué) → explicación y recomendación. 2) Simulación de un escenario extremo (manual: 33 °C, 20 %, 38 km/h, 45 días) → EXTREMO. 3) Login como admin → la alerta aparece (RabbitMQ → worker). 4) Historial y panel de situación. 5) Swagger: el mismo cálculo por la API. 6) Grafana con carga: balanceo entre api-1 y api-2, latencia. 7) Resiliencia: `docker compose stop api-1` → sigue respondiendo; `docker compose start api-1`. |
-| Resultados y cierre | 3 min | Integrante 3 | Logros (flujo completo, 27 pruebas, carga sin errores), limitaciones (datos sintéticos, AWS no ejecutado por falta de cuenta, servidor único), recomendaciones y continuidad. |
+**[A] Lámina 1: problema y objetivos (0:00–0:45)**
+"Somos el Equipo 4. Nuestro sistema clasifica el riesgo de incendio forestal por comuna en la Región de Valparaíso, combinando clima real con variables del territorio y un modelo de IA. Los objetivos son: un modelo desplegable en una plataforma de IA como servicio, una API REST documentada, resultados interpretables, alertas asíncronas, seguridad y monitoreo. Aclaramos desde ya que el dataset de entrenamiento es sintético, basado en la regla 30-30-30 de CONAF."
 
-Plan de contingencia: si falla Internet, usar variables manuales (todo funciona sin Open-Meteo, salvo el mapa base). Si falla el equipo, mostrar la cápsula técnica.
+**[A] Lámina 2: arquitectura (0:45–2:00)**
+"La arquitectura es de microservicios. El usuario entra por un balanceador Nginx que reparte la carga entre dos copias de la API, hechas en FastAPI. La API valida al usuario con JWT, obtiene el clima, consulta el servicio de IA, guarda el resultado en PostgreSQL con PostGIS y publica un evento en RabbitMQ. Un worker consume ese evento y genera la alerta. Prometheus y Grafana monitorean todo. Respecto a EP2, cambiamos Redis Streams por RabbitMQ, como pide esta evaluación."
 
-### Preguntas probables
+**[B] Pantalla: terminal y GitHub (2:00–3:00)**
+*(mostrar `docker compose ps` y la estructura del repositorio)*
+"Estos son los once contenedores corriendo en nuestro servidor: un notebook con Ubuntu Server de 16 GB. El diseño apunta a AWS: entrenamiento y endpoint en SageMaker, servidor en EC2 y monitoreo en CloudWatch. Está implementado en scripts, en la carpeta deployment/aws, pero no pudimos ejecutarlo porque no tuvimos acceso a una cuenta AWS. Por eso lo desplegamos en un servidor propio con el mismo Docker Compose, y el servicio de IA cambia a SageMaker con una sola variable. Elegimos SageMaker por rendimiento, porque escala solo; por costo, porque el entrenamiento se paga por segundos; y por flexibilidad, porque podemos cambiar de modelo sin tocar la API."
+
+**[B] Lámina 4 + archivo model/README.md: modelo y métricas (3:00–4:30)**
+"El modelo es un Random Forest de 150 árboles, entrenado con 20 000 filas y seis variables: temperatura, humedad, viento, días sin lluvia, vegetación y pendiente. Obtiene un accuracy de 0,87 y un F1 macro de 0,82, con validación cruzada de 0,83. Atendiendo la retroalimentación de EP2, reforzamos la validación: lo comparamos con tres modelos de referencia y lo probamos con un dataset independiente, donde mantiene 0,87. Encontramos una limitación: detecta los casos extremos con un recall de 0,65, menos que una regresión logística. Es nuestra principal oportunidad de mejora. Para la interpretabilidad, cada variable se reemplaza por su valor típico y se mide cuánto cambia la probabilidad."
+
+**[C] Pantalla: Swagger (4:30–5:45)**
+*(Authorize → POST /api/v1/riesgo → Execute)*
+"Aquí está la API documentada con OpenAPI. Me autentico y envío una consulta. La respuesta trae el nivel, las probabilidades, la explicación y la recomendación, con código 200. Si no envío token, la respuesta es 401; si un analista intenta ver las alertas, 403; y si los datos están fuera de rango, 422."
+
+**[C] Pantalla: terminal con pytest o GitHub Actions (5:45–6:45)**
+"Tenemos 27 pruebas automatizadas: unitarias del modelo y la seguridad, de integración del servicio de IA, y funcionales e interoperabilidad, por ejemplo que un evento viaje de la API a RabbitMQ y termine en una alerta. Todas se ejecutan en GitHub Actions en cada cambio: lint, pruebas, construcción y pruebas sobre el sistema completo."
+
+**[A] Pantalla: Grafana con tráfico (6:45–7:45)**
+"Hicimos pruebas de carga con Locust. En local: p50 de 56 milisegundos, p95 de 73 y p99 de 100, con 23 solicitudes por segundo y cero errores. Por internet, a través de HTTPS, el p95 fue de 130 milisegundos, también sin errores. Aquí se ve el tráfico repartido entre las dos réplicas, la latencia y el uso de CPU y memoria."
+
+**[B] Pantalla: seguridad (7:45–8:45)**
+*(cerrar sesión → 401; analista → 403; muchos intentos de login → 429)*
+"En seguridad aplicamos JWT con sesiones de 30 minutos, roles, contraseñas cifradas con bcrypt, una clave interna entre la API y el servicio de IA, límite de intentos y cabeceras de seguridad. El acceso es por HTTPS, con HSTS y redirección desde HTTP."
+
+**[C] Lámina 6: estado y cierre (8:45–9:45)**
+"En resumen: implementamos y probamos el flujo completo, la interpretabilidad, RabbitMQ, la seguridad, el monitoreo y el CI/CD. Quedan pendientes ejecutar el despliegue en AWS, entrenar con datos reales de CONAF y pasar a una arquitectura multi-zona. El costo estimado del prototipo en AWS es de unos 78 dólares al mes. Gracias."
+
+---
+
+## PRESENTACIÓN EN VIVO · 01/12 (15 minutos, sin PowerPoint)
+- **Pitch (2 min):** el mismo texto del video 1, en vivo.
+- **Demo (10 min):** login como analista → consulta con clima real → escenario manual extremo (33 °C, 20 %, 38 km/h, 45 días) → entrar como admin y ver la alerta → historial → Swagger → Grafana → Nicolás ejecuta `docker compose stop api-1` y el sistema sigue respondiendo → `docker compose start api-1`.
+- **Cierre (3 min):** logros, limitaciones (datos sintéticos, AWS no ejecutado por falta de cuenta, un solo servidor) y continuidad.
+
+### Preguntas probables (defensa)
 | Pregunta | Respuesta corta |
 |---|---|
-| ¿Por qué RabbitMQ y no Kafka? | Menos de 50 eventos/s; RabbitMQ entrega DLQ y ack con menos operación y costo. |
-| ¿Por qué SageMaker? | AIaaS administrado: Training Jobs, endpoint con auto-scaling, métricas de modelo; el contrato JSON permite cambiar de modelo sin tocar la API. |
-| ¿Qué pasa si SageMaker cae? | El servicio IA responde con el modelo local (fallback) y lo registra como métrica. |
+| ¿Por qué RabbitMQ y no Kafka? | Menos de 50 eventos por segundo: RabbitMQ da colas durables, ack y cola de mensajes muertos con menos costo y operación. |
+| ¿Por qué SageMaker? | Plataforma administrada: entrenamiento por segundos, endpoint que escala solo, métricas del modelo; el contrato JSON permite cambiar de modelo sin tocar la API. |
+| ¿Por qué no está en AWS? | Ningún integrante tenía acceso a AWS Academy y el banco rechazó la tarjeta en una cuenta personal. Los scripts están listos; lo desplegamos en un servidor Ubuntu propio con el mismo Docker Compose. |
+| ¿Qué pasa si cae el modelo en SageMaker? | El servicio de IA responde con el modelo local y lo registra como métrica. |
+| ¿Cómo validaron el modelo? | Prueba 80/20, validación cruzada k = 5, métricas por clase, comparación con 3 modelos de referencia, dataset independiente y prueba de robustez. |
 | ¿El modelo sirve en la realidad? | Aún no: está entrenado con datos sintéticos; hay que reentrenarlo con históricos de CONAF. |
-| ¿Por qué no se desplegó en AWS? | No hubo acceso a una cuenta (AWS Academy sin acceso y tarjeta rechazada). Como alternativa lo desplegamos en un servidor Linux propio (notebook Ubuntu, 16 GB) con el mismo Docker Compose; los scripts de AWS están listos y son reproducibles. |
-| ¿Cómo se interpreta un resultado? | Por contribución: cada variable se reemplaza por su valor típico y se mide cuánto cambia la probabilidad. |
-| ¿Cómo escala? | Réplicas de la API tras el balanceador (HPA en EKS) y auto-scaling del endpoint; medido: 23 RPS sin errores en un solo equipo. |
+| ¿Cómo se interpreta un resultado? | Cada variable se reemplaza por su valor típico y se mide cuánto cambia la probabilidad del nivel predicho. |
+| ¿Cómo escala? | Más réplicas de la API tras el balanceador (HPA en EKS) y auto-scaling del endpoint; medido: 23 solicitudes por segundo sin errores en un servidor. |
